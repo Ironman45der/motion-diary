@@ -3239,8 +3239,12 @@ async function syncCheckOnBoot() {
   try {
     const remote = await ghReadFile('data/stories.json');
     if (!remote) { setSyncBadge('warn', '☁ 待首次上傳'); return; }
-    if (remote.sha && remote.sha !== syncCfg.lastSha) {
-      if (!syncCfg.dirty) await syncPull({ silent: true, confirmReplace: false });
+    // 2026-11-26 修正：剛上傳後 GitHub 可能還回傳舊版（幾秒延遲），以前會不問就用舊版蓋掉本機，造成新章節「重新整理就消失」。
+    // 現在：雲端那份不比上次同步新就不動；真的比較新也先問，不自動覆蓋
+    let remoteAt = ''; try { remoteAt = JSON.parse(b64ToUtf8(remote.content)).updatedAt || ''; } catch (e) {}
+    const newer = remote.sha && remote.sha !== syncCfg.lastSha && (!syncCfg.lastSyncAt || !remoteAt || remoteAt > syncCfg.lastSyncAt);
+    if (newer) {
+      if (!syncCfg.dirty) await syncPull({ silent: true, confirmReplace: true });
       else setSyncBadge('warn', '☁ 雲端有更新');
     } else {
       setSyncBadge(syncCfg.dirty ? 'warn' : 'ok');
