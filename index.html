@@ -46,6 +46,23 @@
   .sform .sfoot { display: flex; justify-content: space-between; align-items: center; gap: 8px; flex-wrap: wrap; font-size: 12px; color: var(--dim); }
   .sform .slink { background: none; border: none; padding: 0; color: var(--dim); text-decoration: underline; cursor: pointer; font-size: 12px; }
   .sform .slink:hover { color: #ff9d9d; }
+  .qbar { display: flex; gap: 6px; flex-wrap: wrap; align-items: center; margin-bottom: 8px; }
+  .qbar button { padding: 4px 10px; font-size: 12.5px; border-radius: 6px; background: #141a28; border: 1px solid var(--line); color: #d5dce8; }
+  .qbar button:hover { border-color: var(--gold); color: var(--gold2); }
+  .qbar .qwho { color: #8fd3ff; border-color: rgba(143,211,255,.32); }
+  .qbar .qsp { flex: 1; }
+  .qbar .qundo:disabled { opacity: .35; cursor: default; }
+  .chap .cact { display: inline-flex; gap: 2px; opacity: .45; transition: opacity .15s; flex: 0 0 auto; }
+  .chap:hover .cact, .chap.on .cact { opacity: 1; }
+  .chap .cact button { padding: 1px 5px; font-size: 11px; line-height: 1.4; background: transparent; border: 1px solid transparent; color: var(--dim); border-radius: 4px; }
+  .chap .cact button:hover { border-color: var(--line); color: var(--fg); background: rgba(255,255,255,.06); }
+  .chap .cact button.cdel:hover { color: #ff9d9d; border-color: rgba(255,130,130,.45); }
+  .para .ptop { display: flex; justify-content: space-between; align-items: flex-start; gap: 8px; }
+  .para .pact { display: inline-flex; gap: 3px; opacity: .38; transition: opacity .15s; flex: 0 0 auto; }
+  .para:hover .pact, .para.sel .pact { opacity: 1; }
+  .para .pact button { padding: 1px 6px; font-size: 11px; line-height: 1.45; background: #141a28; border: 1px solid var(--line); color: var(--dim); border-radius: 4px; }
+  .para .pact button:hover { border-color: var(--gold); color: var(--gold2); }
+  .para .pact button.pdel:hover { border-color: rgba(255,130,130,.55); color: #ff9d9d; }
   .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: #0e121c; flex-wrap: wrap; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
   .tabs .logo { font-family: "Noto Serif TC", serif; letter-spacing: .25em; color: var(--gold2); margin-right: 14px; }
   .tabs .t { background: transparent; border-color: transparent; color: var(--dim); }
@@ -134,6 +151,16 @@
   .rbox .lbl { color: var(--dim); font-size: 12px; margin: 0 0 8px; }
   .liblist .row { display: flex; align-items: center; gap: 6px; padding: 6px 0; border-bottom: 1px solid #1d2436; }
   .liblist .row:last-child { border-bottom: 0; }
+  /* 音效分類（2026-11-26）：相關的在最上面，其他分類收起來 */
+  .liblist .relhd { color: var(--gold2); font-size: 12px; letter-spacing: .1em; padding: 2px 0 4px; }
+  .liblist details.cat { border-top: 1px solid var(--line); }
+  .liblist details.cat summary { cursor: pointer; padding: 8px 2px; color: #cfd5e1; display: flex; gap: 8px; align-items: center; list-style: none; }
+  .liblist details.cat summary::-webkit-details-marker { display: none; }
+  .liblist details.cat summary::before { content: '▸'; color: var(--dim); transition: transform .15s; }
+  .liblist details.cat[open] summary::before { transform: rotate(90deg); }
+  .liblist details.cat summary small { color: var(--dim); margin-left: auto; }
+  .liblist details.cat .row { padding-left: 14px; }
+  .lib tr.cathd td { color: var(--gold2); font-size: 12.5px; letter-spacing: .2em; padding-top: 16px; border-bottom: 1px solid var(--line); }
   .liblist .row span { flex: 1; }
   .empty { color: var(--dim); font-size: 13px; padding: 30px 0; text-align: center; }
 
@@ -423,6 +450,7 @@
         <button class="gold" id="btnPlay">▶ 播放</button>
       </div>
       <div class="hint" id="hint"></div>
+      <div class="qbar" id="qbar"></div>
       <textarea id="text" spellcheck="false" placeholder="在這裡打字或貼上整篇文字……"></textarea>
       <div class="sub2">段落與效果
         <span class="legendfx">
@@ -603,6 +631,58 @@ const BEDN = { waves: '海浪', birds: '鳥叫＋風', insects: '蟲鳴', wind: 
 function objSound(id, time) {
   return { clock: 'clock', pc: 'hum', sea: 'waves', stalls: 'crowd', mtn: 'wind', forest: time === 'night' ? 'insects' : 'birds',
     flags: 'flagflap', torch: 'torch', crows: 'crows', gulls: 'gulls', people: 'crowd' }[id] || null;
+}
+// ── 音效分類與「跟這一段有關」排序（2026-11-26 使用者要求：音效太多不好選，場景文字相關的放前面）──
+const SFX_CAT = {
+  rain: '環境', storm: '環境', thunder: '環境', leaves: '環境', drip: '環境', aircon: '環境', woodcreak: '環境', market: '環境', beach: '環境',
+  steps: '腳步與擬音', splash: '腳步與擬音', rustle: '腳步與擬音', creak: '腳步與擬音', drawer: '腳步與擬音', page: '腳步與擬音', pickup: '腳步與擬音', reload: '腳步與擬音',
+  punch: '打鬥與衝擊', slap: '打鬥與衝擊', slam: '打鬥與衝擊', whoosh: '打鬥與衝擊', gun: '打鬥與衝擊', thunk: '打鬥與衝擊', clang: '打鬥與衝擊', boom: '打鬥與衝擊', glass: '打鬥與衝擊', big: '打鬥與衝擊',
+  charge: '技能與魔法', fire: '技能與魔法', ice: '技能與魔法', zap: '技能與魔法', laser: '技能與魔法', shield: '技能與魔法', heal: '技能與魔法', poison: '技能與魔法',
+  heart: '提示與警報', alarm: '提示與警報', coin: '提示與警報', reward: '提示與警報', alert: '提示與警報', notify: '提示與警報'
+};
+const CAT_ORDER = ['環境', '腳步與擬音', '打鬥與衝擊', '技能與魔法', '提示與警報', '背景音樂', '你匯入的音檔', '其他'];
+const catOf = it => it.src === 'file' ? (it.kind === 'bgm' ? '背景音樂' : '你匯入的音檔') : (SFX_CAT[it.id] || '其他');
+function sfxByCat() {   // 依分類排好的音效庫（不含場景音效）
+  const m = new Map(CAT_ORDER.map(c => [c, []]));
+  for (const it of data.lib) if (it.kind !== 'bed') m.get(catOf(it)).push(it);
+  for (const [c, l] of m) if (!l.length) m.delete(c);
+  return m;
+}
+// 場景（底圖）常用的音效；物件帶出的音效
+const SCENE_SFX = {
+  indoor: ['drawer', 'page', 'pickup', 'creak', 'steps', 'notify'], street: ['steps', 'rain', 'glass', 'alarm', 'gun', 'punch'],
+  nature: ['steps', 'leaves', 'storm', 'thunder', 'rain', 'splash'], basement: ['drip', 'creak', 'steps', 'reload', 'gun', 'alarm'],
+  lake: ['splash', 'steps', 'leaves', 'rain', 'thunder'], river: ['splash', 'steps', 'leaves', 'rain'], island: ['beach', 'storm', 'thunder', 'splash'],
+  castle: ['clang', 'whoosh', 'creak', 'fire', 'thunk', 'steps'], market: ['market', 'coin', 'pickup', 'steps'],
+  palace: ['steps', 'clang', 'whoosh', 'heart'], church: ['steps', 'heart', 'page', 'heal'], paddy: ['rain', 'storm', 'thunder', 'leaves', 'steps']
+};
+const OBJ_SFX = {
+  torch: ['fire'], flags: ['whoosh'], moat: ['splash', 'creak'], boat: ['splash'], pier: ['splash', 'steps'], bboxes: ['pickup', 'drawer'], bstairs: ['steps'],
+  desk: ['drawer', 'page'], shelf: ['page'], pc: ['notify', 'alarm'], clock: ['alarm'], stalls: ['coin', 'market'], produce: ['coin', 'market'], people: ['market'],
+  sea: ['beach', 'splash'], forest: ['leaves'], candles: ['fire', 'heal'], altar: ['heal'], guards: ['clang', 'whoosh'], gulls: ['beach'],
+  egret: ['splash'], scare: ['leaves'], bed: ['heart'], sofa: ['page'], slamp: ['steps'], strees: ['leaves']
+};
+const SFX_STOP = new Set(['開始', '一聲', '聲音', '起來', '的聲', '發出', '一下', '一個', '轟的', '甩了', '了他', '他一']);   // 太常見、比對了只會亂排的兩字詞
+// 分數：句子裡出現關鍵字（完整 6 分、兩個字相同 3 分）＞場景常用／物件相關（各 2 分）＞夜晚的緊張感音效（1 分）
+function sfxScore(it, p, sc) {
+  const text = (p && p.text) || ''; let t = 0;
+  for (const k of [...(it.kw || []), it.name || '']) {
+    if (k.length >= 2 && text.includes(k)) { t = 6; break; }
+    for (let i = 0; i + 1 < k.length; i++) { const bi = k.slice(i, i + 2); if (!/[、・／（）]/.test(bi) && !SFX_STOP.has(bi) && text.includes(bi)) { t = Math.max(t, 3); break; } }
+  }
+  let s = t;
+  if (sc) {
+    if ((SCENE_SFX[sc.base] || []).includes(it.id)) s += 2;
+    let ob = 0;   // 場景裡的物件帶出的音效 2 分；物件就寫在這一句裡 5 分（例如「點起了火把」→火焰）
+    for (const o of sc.objs) if ((OBJ_SFX[o] || []).includes(it.id)) { const od = OBJS.find(x => x.id === o); ob = Math.max(ob, od && od.noun.test(text) ? 5 : 2); }
+    s += ob;
+    if (sc.cave && ['drip', 'steps'].includes(it.id)) s += 2;
+    if (sc.time === 'night' && ['heart', 'alert'].includes(it.id)) s += 1;
+  }
+  return s;
+}
+function rankSfx(p, sc) {   // 跟這一段有關的音效，由高到低（0 分的不列）
+  return data.lib.filter(it => it.kind !== 'bed').map(it => [it, sfxScore(it, p, sc)]).filter(x => x[1] > 0).sort((a, b) => b[1] - a[1]).map(x => x[0]);
 }
 // 新場景本身一定會輪播的效果音（再加上物件帶的聲音）
 const BASE_BEDS = { basement: () => ['cellar'], lake: t => ['lakewater', t === 'day' ? 'birds' : 'frogs'], river: t => ['river', t === 'night' ? 'insects' : 'birds'],
@@ -1289,6 +1369,7 @@ function effAll(ch, paras) {
       if (o.needs && !cur.objs.includes(o.needs)) cur.objs.push(o.needs);
       if (!cur.objs.includes(f.obj)) cur.objs.push(f.obj);
     }
+    list.sc = { base: cur.base, time: cur.time, objs: [...cur.objs], cave: !!cur.cave };   // 這一段當下的場景：音效選單用來排「相關」
     return list;
   });
 }
@@ -2380,8 +2461,29 @@ function renderChapList() {
   list().forEach(c => {
     const d = document.createElement('div'); d.className = 'chap' + (c.id === ui.cur[ui.mode] ? ' on' : ''); d.draggable = true; d.dataset.id = c.id;
     const n = parse(c.text, ui.mode).length;
-    d.innerHTML = `<span class="nm"><span class="drag">⋮⋮</span>${esc(c.title || '（未命名）')}</span><small>${n} 段</small>`;
-    d.onclick = () => { ui.cur[ui.mode] = c.id; save(); renderEdit(); };
+    d.innerHTML = `<span class="nm"><span class="drag">⋮⋮</span>${esc(c.title || '（未命名）')}</span><span style="display:inline-flex;align-items:center;gap:5px"><small>${n} 段</small><span class="cact"><button type="button" data-cdup="${esc(c.id)}" title="複製這一篇">⧉</button><button type="button" class="cdel" data-cdelchap="${esc(c.id)}" title="刪除這一篇">×</button></span></span>`;
+    d.onclick = async e => {
+      const dup = e.target.closest('[data-cdup]');
+      if (dup) {
+        e.stopPropagation();
+        const src = list().find(x => x.id === dup.dataset.cdup); if (!src) return;
+        const copy = { id: uid(), title: (src.title || '未命名') + '（複本）', text: src.text, fx: JSON.parse(JSON.stringify(src.fx || {})) };
+        const idx = list().indexOf(src); list().splice(idx + 1, 0, copy);
+        ui.cur[ui.mode] = copy.id; save(true); renderEdit(); return;
+      }
+      const del = e.target.closest('[data-cdelchap]');
+      if (del) {
+        e.stopPropagation();
+        const target = list().find(x => x.id === del.dataset.cdelchap); if (!target) return;
+        if (!await askBox(`刪除「${target.title || '未命名'}」？`, '刪除')) return;
+        const arr = list(), i = arr.indexOf(target);
+        arr.splice(i, 1);
+        if (!arr.length) arr.push({ id: uid(), title: ui.mode === 'diary' ? '新日記' : '新章節', text: '', fx: {} });
+        if (ui.cur[ui.mode] === target.id) ui.cur[ui.mode] = arr[Math.max(0, i - 1)].id;
+        save(true); renderEdit(); return;
+      }
+      ui.cur[ui.mode] = c.id; save(); renderEdit();
+    };
     d.ondragstart = e => { e.dataTransfer.setData('text/plain', c.id); };
     d.ondragover = e => { e.preventDefault(); d.classList.add('over'); };
     d.ondragleave = () => d.classList.remove('over');
@@ -2450,16 +2552,99 @@ $('btnEm').onclick = () => {
   ta.value = nv; ch.text = nv; save(); ta.focus(); ta.setSelectionRange(s, e);
   refresh(); renderChapList();
 };
+// ════════════ 快速寫入、搬移與刪除輔助 ════════════
+const undoStack = [];
+function pushUndo() {
+  const ch = curCh();
+  if (undoStack.length && undoStack[undoStack.length - 1].id === ch.id && undoStack[undoStack.length - 1].text === ch.text) return;
+  undoStack.push({ id: ch.id, text: ch.text });
+  if (undoStack.length > 30) undoStack.shift();
+  const ub = $('qUndo'); if (ub) ub.disabled = !undoStack.length;
+}
+function applyTextChange(newText, selStart, selEnd) {
+  const ch = curCh(), ta = $('text');
+  pushUndo();
+  ch.text = newText; ta.value = newText;
+  save(); renderChapList(); refresh();
+  if (selStart != null) { ta.focus(); ta.setSelectionRange(selStart, selEnd != null ? selEnd : selStart); }
+}
+function renderQuickBar() {
+  const bar = $('qbar'); if (!bar) return;
+  const ch = curCh();
+  let html = `<button type="button" data-q="scene" title="插入場景標記">＋場景</button>`
+    + `<button type="button" data-q="big" title="這一行切換【大場面】震碎效果">＋大場面</button>`
+    + `<button type="button" data-q="em" title="把選取的字包成 ＊重點＊（Ctrl+B）">＊重點＊</button>`;
+  if (ui.mode === 'novel') {
+    const names = [...new Set([...paras.filter(x => x.type === 'say').map(x => x.who), ...Object.keys(data.chars || {})])].slice(0, 6);
+    html += `<button type="button" class="qwho" data-q="say" title="插入空白角色對話">＋對話</button>`;
+    for (const n of names) html += `<button type="button" class="qwho" data-qwho="${esc(n)}" title="插入「${esc(n)}」的台詞">${esc(n)}：「」</button>`;
+  }
+  html += `<span class="qsp"></span><button type="button" class="qundo" id="qUndo" ${undoStack.length ? '' : 'disabled'} title="復原上一次快速編刪">↶ 復原</button>`;
+  bar.innerHTML = html;
+}
+$('qbar').onclick = e => {
+  const ub = e.target.closest('#qUndo');
+  if (ub) {
+    const last = undoStack.pop(); if (!last) return;
+    const target = list().find(x => x.id === last.id) || curCh();
+    ui.cur[ui.mode] = target.id; target.text = last.text;
+    $('text').value = target.text; save(); renderChapList(); refresh(); return;
+  }
+  const ta = $('text'), v = ta.value, a = ta.selectionStart ?? v.length, b = ta.selectionEnd ?? v.length;
+  const q = e.target.closest('[data-q]'), whoBtn = e.target.closest('[data-qwho]');
+  const insertLine = (tpl, curOffset) => {
+    const needNL = a > 0 && v[a - 1] !== '\n' ? '\n' : '';
+    const afterNL = b < v.length && v[b] !== '\n' ? '\n' : '';
+    const next = v.slice(0, a) + needNL + tpl + afterNL + v.slice(b);
+    const pos = a + needNL.length + curOffset;
+    applyTextChange(next, pos, pos);
+  };
+  if (whoBtn) { const n = whoBtn.dataset.qwho; insertLine(`${n}：「」`, n.length + 2); return; }
+  if (!q) return;
+  const act = q.dataset.q;
+  if (act === 'scene') insertLine('【場景：】', 4);
+  else if (act === 'say') insertLine('角色：「」', 0), ta.setSelectionRange(ta.selectionStart, ta.selectionStart + 2);
+  else if (act === 'em') $('btnEm').click();
+  else if (act === 'big') {
+    const lineStart = v.lastIndexOf('\n', Math.max(0, a - 1)) + 1;
+    const has = v.slice(lineStart).startsWith('【大場面】');
+    const next = has ? v.slice(0, lineStart) + v.slice(lineStart + 5) : v.slice(0, lineStart) + '【大場面】' + v.slice(lineStart);
+    const shift = has ? -5 : 5;
+    applyTextChange(next, Math.max(lineStart, a + shift), Math.max(lineStart, b + shift));
+  }
+};
+$('text').addEventListener('keydown', e => {
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); $('btnEm').click(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(true); if (syncCfg.token) syncPush({ silent: false }); }
+});
+function movePara(k, dir) {
+  const j = k + dir; if (j < 0 || j >= paras.length) return;
+  const lines = $('text').value.split('\n');
+  const la = paras[k].line, lb = paras[j].line;
+  const tmp = lines[la]; lines[la] = lines[lb]; lines[lb] = tmp;
+  curK = j;
+  applyTextChange(lines.join('\n'));
+}
+function deletePara(k) {
+  const p = paras[k]; if (!p) return;
+  const lines = $('text').value.split('\n');
+  lines.splice(p.line, 1);
+  curK = Math.max(0, Math.min(k, paras.length - 2));
+  applyTextChange(lines.join('\n'));
+}
 function renderParas() {
+  renderQuickBar();
   const ch = curCh(), box = $('paraList');
   if (!paras.length) { box.innerHTML = '<div class="empty">上面打字後，這裡會列出每一段和它的音效。</div>'; return; }
   const all = effAll(ch, paras);
   box.innerHTML = paras.map((p, k) => `<div class="para ${p.type}${k === curK ? ' sel' : ''}" data-k="${k}"><div class="no">${k + 1}</div><div>
-    <div class="txt">${paraTxt(p)}</div>
+    <div class="ptop"><div class="txt">${paraTxt(p)}</div><span class="pact"><button type="button" data-pmv="${k}" data-dir="-1" title="上移一段">↑</button><button type="button" data-pmv="${k}" data-dir="1" title="下移一段">↓</button><button type="button" class="pdel" data-pdel="${k}" title="刪除這一段（可按復原）">×</button></span></div>
     <div class="fx">${all[k].map(f => chipHtml(f, p, k)).join('')}${p.type === 'scene' ? '' : `<span class="chip addfx" data-add="${k}">＋音效／物件</span>`}</div></div></div>`).join('');
 }
 function markSel() { document.querySelectorAll('#paraList .para').forEach(d => d.classList.toggle('sel', +d.dataset.k === curK)); }
 $('paraList').onclick = e => {
+  const mv = e.target.closest('[data-pmv]'); if (mv) { e.stopPropagation(); movePara(+mv.dataset.pmv, +mv.dataset.dir); return; }
+  const dl = e.target.closest('[data-pdel]'); if (dl) { e.stopPropagation(); deletePara(+dl.dataset.pdel); return; }
   const x = e.target.closest('.x'); if (x) { toggleFx(+x.dataset.k, x.dataset.key); return; }
   const a = e.target.closest('[data-add]'); if (a) { openPop(a, +a.dataset.add); return; }
   const c = e.target.closest('.chip[data-key]'); if (c) { openSwap(c, +c.dataset.k, c.dataset.key); return; }   // 點標籤＝選效果，不跳去改原文
@@ -2520,7 +2705,7 @@ function openSwap(anchor, k, key) {
     });
   }
   const cur = f.swapTo || key, orig = curCh().fx[p.raw]?.swap?.[key] ? key : null;
-  const opts = fxOptions(fxAt(k).base).filter(([kk]) => {
+  const opts = fxOptions(k, kk => {
     if (kk === cur) return false;
     const it = libItem(kk.split(':')[0]);
     const pk = it ? it.kind : 'obj', fk = f.kind;
@@ -2556,25 +2741,30 @@ function paceWheel(e) {
   document.querySelectorAll(`.chip.pace[data-k="${c.dataset.k}"]`).forEach(n => { n.querySelector('.lb').textContent = fxInfo(f, p).label; n.classList.toggle('auto', f.auto); n.classList.remove('off'); });
 }
 $('paraList').addEventListener('wheel', paceWheel, { passive: false });
+$('curBox').addEventListener('toggle', e => {   // 記住打開的音效分類，換段落時不用再點一次
+  const d = e.target; if (!d.classList || !d.classList.contains('cat')) return;
+  if (d.open) { ui.openCat = d.dataset.cat; document.querySelectorAll('#curBox details.cat[open]').forEach(x => { if (x !== d) x.open = false; }); }
+  else if (ui.openCat === d.dataset.cat) ui.openCat = null;
+  save();
+}, true);
 $('curBox').addEventListener('wheel', paceWheel, { passive: false });
 // 在右欄小預覽試播一行（不出聲，只看節奏）
 function tryLine(k) {
   const ch = curCh(); paras = parse(ch.text, ui.mode); curK = k;
   mini.playOne(paras, ch, ui.mode, k);
 }
-function fxOptions(base) {
-  const out = [];
-  for (const it of data.lib) {
-    if (it.kind === 'bed') continue;
-    if (it.kind === 'bgm') { out.push([it.id + ':on', '背景音樂：' + it.name + ' 開始']); out.push([it.id + ':off', '背景音樂：' + it.name + ' 停止']); }
-    else if (it.kind === 'ambient') { out.push([it.id + ':on', '音效：' + it.name + ' 開始']); out.push([it.id + ':off', '音效：' + it.name + ' 停止']); }
-    else out.push([it.id, '音效：' + it.name]);
-  }
-  for (const o of OBJS) if (o.base === base) { const s = objSound(o.id, 'day'); out.push(['obj:' + o.id, '物件：' + o.name + (s ? '（含聲音）' : '')]); }
+// 選單：先列「跟這一段有關」的音效（越前面越相關），再依分類列出全部，最後是物件。keep(key) 可以過濾
+function fxOptions(k, keep) {
+  const fx = fxAt(k), p = paras[k] || {}, ok = keep || (() => true), out = [];
+  const opt = it => it.kind === 'bgm' || it.kind === 'ambient' ? [[it.id + ':on', it.name + '・開始'], [it.id + ':off', it.name + '・停止']] : [[it.id, it.name]];
+  const group = (title, pairs) => { const l = pairs.filter(([kk]) => ok(kk)); if (l.length) out.push([null, title], ...l); };
+  group('跟這一段有關（越前面越相關）', rankSfx(p, fx.sc).slice(0, 6).flatMap(opt));
+  for (const [c, list] of sfxByCat()) group(c, list.flatMap(opt));
+  group('物件（目前底圖：' + BN[fx.base] + '）', OBJS.filter(o => o.base === fx.base).map(o => ['obj:' + o.id, o.name + (objSound(o.id, 'day') ? '（含聲音）' : '')]));
   return out;
 }
 function openPop(anchor, k) {
-  const pop = $('pop'); pop.innerHTML = fxOptions(fxAt(k).base).map(([key, label]) => `<div data-key="${esc(key)}">${esc(label)}</div>`).join('');
+  const pop = $('pop'); pop.innerHTML = fxOptions(k).map(([key, label]) => key === null ? `<div class="hd">${esc(label)}</div>` : `<div data-key="${esc(key)}">${esc(label)}</div>`).join('');
   const r = anchor.getBoundingClientRect();
   pop.style.left = Math.min(innerWidth - 200, r.left) + 'px'; pop.style.top = Math.min(innerHeight - 40, r.bottom + 4) + 'px';
   pop.classList.add('on');
@@ -2605,12 +2795,18 @@ function renderCur() {
     html += `<div class="lbl">加入物件（目前底圖：${BN[base]}）</div><div class="fx" style="margin:0 0 12px">` +
       OBJS.filter(o => o.base === base).map(o => `<span class="chip addfx" data-addk="obj:${o.id}">＋${o.name}</span>`).join('') + '</div>';
   }
-  if (p.type !== 'scene') html += `<div class="lbl">從音效庫加入</div><div class="liblist">` + data.lib.filter(it => it.kind !== 'bed').map(it => {
-    const btns = it.kind === 'ambient' || it.kind === 'bgm'
-      ? `<button class="small" data-addk="${esc(it.id)}:on">加入開始</button><button class="small" data-addk="${esc(it.id)}:off">加入停止</button>`
-      : `<button class="small" data-addk="${esc(it.id)}">加入</button>`;
-    return `<div class="row"><span>${esc(it.name)}</span><button class="small" data-try="${esc(it.id)}">試聽</button>${btns}</div>`;
-  }).join('') + '</div>';
+  if (p.type !== 'scene') {   // 從音效庫加入：相關的放最前面，其他依分類收起來（點分類才展開）
+    const row = it => {
+      const btns = it.kind === 'ambient' || it.kind === 'bgm'
+        ? `<button class="small" data-addk="${esc(it.id)}:on">加入開始</button><button class="small" data-addk="${esc(it.id)}:off">加入停止</button>`
+        : `<button class="small" data-addk="${esc(it.id)}">加入</button>`;
+      return `<div class="row"><span>${esc(it.name)}</span><button class="small" data-try="${esc(it.id)}">試聽</button>${btns}</div>`;
+    };
+    const rel = rankSfx(p, fx.sc).slice(0, 8);
+    html += `<div class="lbl">從音效庫加入</div><div class="liblist">` +
+      `<div class="relhd">跟這一段有關（越前面越相關）</div>` + (rel.length ? rel.map(row).join('') : '<div class="empty" style="padding:8px 0">這一段沒有特別相關的音效，請從下面的分類挑。</div>') +
+      [...sfxByCat()].map(([c, list]) => `<details class="cat"${ui.openCat === c ? ' open' : ''} data-cat="${esc(c)}"><summary>${esc(c)}<small>${list.length}</small></summary>${list.map(row).join('')}</details>`).join('') + '</div>';
+  }
   box.innerHTML = html;
   const setOv = (k, v) => { const o = ovOf(p); if (v) o[k] = v; else delete o[k]; o.off = (o.off || []).filter(x => x !== 'scene'); cleanOv(p); save(); afterFxChange(); };
   if ($('baseSel')) $('baseSel').onchange = e => setOv('base', e.target.value);
@@ -2702,7 +2898,9 @@ function renderLib() {
       <td><input class="vol" type="range" min="0" max="100" data-f="vol" data-id="${esc(it.id)}" value="${+it.vol || 0}"></td>
       <td style="white-space:nowrap"><button class="small" data-try="${esc(it.id)}">試聽</button>${isSyn ? '' : ` <button class="small danger" data-del="${esc(it.id)}">刪除</button>`}</td></tr>`;
   };
-  $('libSyn').innerHTML = head + data.lib.filter(x => x.src === 'syn').map(row).join('');
+  const cathd = c => `<tr class="cathd"><td colspan="7">${esc(c)}</td></tr>`;   // 依分類分段
+  $('libSyn').innerHTML = head + [...sfxByCat()].map(([c, l]) => { const syn = l.filter(x => x.src === 'syn'); return syn.length ? cathd(c) + syn.map(row).join('') : ''; }).join('') +
+    cathd('場景音效（自動）') + data.lib.filter(x => x.src === 'syn' && x.kind === 'bed').map(row).join('');
   const files = data.lib.filter(x => x.src === 'file');
   $('libFile').innerHTML = head + (files.length ? files.map(row).join('') : '<tr><td colspan="7" style="color:var(--dim);text-align:center;padding:20px">還沒有匯入的音檔。可以把開門聲、蟲鳴、背景音樂等音檔拖到下面的框；背景音樂請把類型改成「背景音樂（BGM）」。</td></tr>');
 }
@@ -2861,15 +3059,19 @@ async function ghReq(path, opts = {}) {
   if (!/^[^/\s]+\/[^/\s]+$/.test(repo)) throw new Error('倉庫名稱格式應為「帳號/倉庫名」');
   if (!syncCfg.token || !syncCfg.token.trim()) throw new Error('請先填入 GitHub 專用金鑰');
   const url = `https://api.github.com/repos/${repo}/${path}`;
-  const res = await fetch(url, Object.assign({
-    cache: 'no-store',
-    headers: {
-      'Authorization': 'Bearer ' + syncCfg.token.trim(),
-      'Accept': 'application/vnd.github+json',
-      'X-GitHub-Api-Version': '2022-11-28',
-      ...(opts.body ? { 'Content-Type': 'application/json' } : {})
-    }
-  }, opts));
+  // 注意：不可加 cache: 'no-store'，否則 Chromium 會在 CORS 預檢加上 Cache-Control 標頭而被 api.github.com 拒絕（Failed to fetch）
+  const headers = {
+    'Authorization': 'Bearer ' + syncCfg.token.trim(),
+    'Accept': 'application/vnd.github+json',
+    'X-GitHub-Api-Version': '2022-11-28'
+  };
+  if (opts.body) headers['Content-Type'] = 'application/json';
+  let res;
+  try {
+    res = await fetch(url, Object.assign({ headers }, opts));
+  } catch (e) {
+    throw new Error('無法連線至 GitHub API（請確認網路正常，或改在 Edge／Chrome 一般視窗開啟網頁）');
+  }
   if (res.status === 404) return { _status: 404 };
   const j = await res.json().catch(() => ({}));
   if (!res.ok) throw new Error(j.message ? `${res.status} ${j.message}` : `HTTP ${res.status}`);
@@ -2877,11 +3079,11 @@ async function ghReq(path, opts = {}) {
 }
 async function ghReadFile(filePath) {
   const ref = encodeURIComponent(syncCfg.branch || 'main');
-  const j = await ghReq(`contents/${filePath}?ref=${ref}`);
+  const j = await ghReq(`contents/${filePath}?ref=${ref}&_t=${Date.now()}`);
   if (j._status === 404) return null;
   let content = j.content || '';
   if (!content && j.sha) {
-    const blob = await ghReq(`git/blobs/${j.sha}`);
+    const blob = await ghReq(`git/blobs/${j.sha}?_t=${Date.now()}`);
     if (blob && blob.content) content = blob.content;
   }
   return { sha: j.sha, content: content.replace(/\s/g, '') };
@@ -2893,7 +3095,7 @@ async function ghWriteFile(filePath, b64, message, sha) {
 }
 async function ghListAvatarNames() {
   const ref = encodeURIComponent(syncCfg.branch || 'main');
-  const j = await ghReq(`contents/assets/avatars?ref=${ref}`);
+  const j = await ghReq(`contents/assets/avatars?ref=${ref}&_t=${Date.now()}`);
   if (j._status === 404 || !Array.isArray(j)) return new Set();
   return new Set(j.map(x => x.name));
 }
