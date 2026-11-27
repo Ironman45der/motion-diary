@@ -215,6 +215,14 @@
   .chip.pace { color: #b9a6ff; border-color: #b9a6ff; }
   .chip.bgm { color: #f5a3c7; border-color: #f5a3c7; }
   .chip.sfx { color: #8ee0d8; border-color: #8ee0d8; }
+  .chip.vtx { color: #b9a6ff; border-color: #b9a6ff; }
+  /* 右欄：大場面／漩渦的拉桿 */
+  .fxset { border: 1px solid var(--line); border-radius: 6px; padding: 8px 10px 4px; margin: 0 0 12px; }
+  .fxset .lbl { margin-bottom: 4px; }
+  .fxset label { display: flex; align-items: center; gap: 8px; font-size: 12px; margin: 0 0 6px; color: var(--dim); }
+  .fxset label span { width: 5.5em; flex: none; }
+  .fxset input[type=range] { flex: 1; min-width: 0; accent-color: var(--gold2); }
+  .fxset b { width: 3.4em; text-align: right; color: var(--gold2); font-weight: 600; }
 
   /* ── 舞台（播放與預覽共用；字級用 cqw，跟著舞台寬度縮放） ── */
   .stage { position: relative; width: 100%; aspect-ratio: 16 / 9; overflow: hidden; border-radius: 6px; background: #0a0f1a; container-type: inline-size;
@@ -259,6 +267,32 @@
   @keyframes a-rice { from { transform: skewX(-6deg); } to { transform: skewX(5deg); } }
   @keyframes a-peck { 0%, 70%, 100% { transform: rotate(0); } 78%, 90% { transform: rotate(28deg); } }
   @media (prefers-reduced-motion: reduce) { .stage [class^="a-"], .stage [class*=" a-"], .stage .a-flow > * { animation: none; } }
+  /* 物件損毀（2026-11-28）：歪掉、缺一塊、燒焦變暗；裂縫和碎石由程式依物件大小補上 */
+  .stage .obj.broken { transform-box: fill-box; transform-origin: 50% 100%; transform: rotate(var(--brot, 4deg)); clip-path: var(--bclip); filter: brightness(.62) saturate(.7) sepia(.25); }
+  .stage .obj.broken.bnew { animation: objbreak .7s cubic-bezier(.3,1.4,.5,1) both; }
+  @keyframes objbreak { 0% { transform: none; clip-path: none; filter: none; } 30% { transform: translate(6px,-8px) rotate(calc(var(--brot, 4deg) * -1.5)); } 100% { transform: rotate(var(--brot, 4deg)); } }
+  .stage .debris .bit { transform-box: fill-box; transform-origin: 50% 50%; }
+  /* 大場面：巨字震碎層 */
+  .stage .bigfx { position: absolute; inset: 0; pointer-events: none; z-index: 5; }
+  .stage .bigfx svg { position: absolute; inset: 0; width: 100%; height: 100%; overflow: visible; }
+  /* 大場面之後：旁白鋪滿畫面，中間不排字留出凹洞 */
+  .stage .holebox { position: absolute; inset: 0; pointer-events: none; display: none; }
+  .stage[data-hole] .holebox { display: block; }
+  .stage[data-hole] .log, .stage[data-hole] .shade { opacity: 0 !important; transition: opacity .6s; }   /* 不用 visibility：子元素動畫時會被畫出來 */
+  .stage .holebox .veil { position: absolute; inset: 0; background: rgba(8,10,18,.6); }
+  .stage .holebox .hflow { position: absolute; inset: 0; font-size: 1.7cqw; line-height: 1.75; text-shadow: 0 1px 3px #000, 0 0 10px rgba(0,0,0,.6); }
+  .stage .holebox .hflow .ch { position: absolute; left: 0; top: 0; }
+  .stage .holebox .hflow .ch.rd { color: #bdb6aa; }
+  .stage .holebox .hflow .ch.c-obj.rd, .stage .holebox .hflow .ch.c-snd.rd { opacity: .85; }
+  /* 漩渦：同一句話被捲進中心，字保持正立 */
+  .stage .vortex { position: absolute; inset: 0; pointer-events: none; z-index: 4;
+    background: radial-gradient(ellipse 38% 40% at 50% 50%, rgba(0,0,0,.92), rgba(6,4,12,.55) 45%, rgba(10,8,20,.25) 80%, transparent); }
+  .stage .vortex span { position: absolute; left: 0; top: 0; font-size: 2.5cqw; color: #d9d4e6; text-shadow: 0 1px 4px #000; white-space: pre; will-change: transform, opacity; }
+  .stage .scenes { transition: filter 1.2s ease; }
+  .stage[data-vortex] .scenes { filter: grayscale(.85) brightness(.5); }
+  /* 讀字（只閃字）／朗讀（閃字＋語音）：字出現時亮一下 */
+  .stage .ch.show.flash1 { animation: chread .5s ease-out; }
+  @keyframes chread { 0% { color: #fff6d8; text-shadow: 0 0 .6em #ffcf70, 0 1px 3px #000; transform: scale(1.3); } 100% { transform: none; } }
   .stage .rain, .stage .flash { position: absolute; inset: 0; width: 100%; height: 100%; pointer-events: none; }
   .stage .flash { background: #fff; opacity: 0; }
   /* 左上旁白區的底：加深＋輕微模糊，左邊有亮的物件或人物時字仍清楚；下緣淡出，不留硬邊（2026-11-21） */
@@ -503,7 +537,8 @@
       <button id="pFromCur">▶ 從游標段落播放</button>
       <button id="pStop">■ 停止</button>
       <button id="pSfx" aria-pressed="false">音效：關</button>
-      <button id="pTts" aria-pressed="false">朗讀語音：關</button>
+      <button id="pRead" aria-pressed="false" title="字一個一個亮一下（不出聲）。大場面之後的凹洞版面，讀過的洞口字會崩塌掉進洞裡">讀字：關</button>
+      <button id="pTts" aria-pressed="false" title="閃字＋電腦語音">朗讀語音：關</button>
       <label class="rate" title="打字、停頓、動畫、音效都會跟著變快或變慢">速度
         <select id="pRate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
       <button id="pClose">✕ 關閉（Esc）</button>
@@ -843,10 +878,23 @@ const NEW_SCENES = {
   }
 };
 let drawN = 0;
+// 損毀版本：依物件固定（同一個物件每次壞的樣子一樣）——歪的角度＋缺一塊的形狀
+const BREAK_CLIPS = [
+  'polygon(0 9%, 22% 2%, 34% 15%, 48% 0, 57% 18%, 66% 4%, 100% 8%, 100% 100%, 0 100%)',
+  'polygon(0 0, 100% 0, 100% 34%, 80% 46%, 94% 58%, 72% 70%, 90% 82%, 100% 88%, 100% 100%, 0 100%)',
+  'polygon(0 0, 42% 0, 49% 26%, 54% 8%, 61% 30%, 66% 0, 100% 0, 100% 100%, 0 100%)',
+  'polygon(0 14%, 16% 0, 100% 0, 100% 100%, 40% 100%, 30% 80%, 18% 93%, 8% 74%, 0 78%)',
+  'polygon(8% 4%, 100% 0, 96% 100%, 0 100%, 4% 62%, 18% 52%, 3% 40%, 14% 26%)'
+];
+function brokenStyle(oid) {
+  let h = 0; for (const c of oid) h = (h * 31 + c.charCodeAt(0)) >>> 0;
+  const rot = (3 + h % 6) * (h & 8 ? 1 : -1);
+  return `--brot:${rot}deg;--bclip:${BREAK_CLIPS[h % BREAK_CLIPS.length]}`;
+}
 function drawScene(st, fresh) {
   fresh = fresh || new Set();
   const id = 'c' + (drawN++), p = (PAL[st.base] || PAL.nature)[st.time], has = x => st.objs.includes(x);
-  const g = (oid, inner) => `<g class="obj${fresh.has(oid) ? ' new' : ''}" filter="url(#${id}p)">${inner}</g>`;
+  const g = (oid, inner) => { const br = (st.broken || []).includes(oid); return `<g class="obj${fresh.has(oid) ? ' new' : ''}${br ? ' broken' : ''}" data-o="${oid}"${br ? ` style="${brokenStyle(oid)}"` : ''} filter="url(#${id}p)">${inner}</g>`; };
   const night = st.time === 'night', L = p.light;
   let s = `<defs><filter id="${id}p" x="-10%" y="-10%" width="130%" height="130%"><feDropShadow dx="5" dy="7" stdDeviation="0" flood-color="#000" flood-opacity=".28"/></filter>
     <radialGradient id="${id}glow" cx=".5" cy=".5" r=".5"><stop offset="0" stop-color="#ffd98a" stop-opacity=".9"/><stop offset=".3" stop-color="#ffb84a" stop-opacity=".35"/><stop offset="1" stop-color="#ffb84a" stop-opacity="0"/></radialGradient>
@@ -1050,6 +1098,24 @@ const SFX_TEST = `【場景：森林・清晨】
 小雨：「任務完成，存檔完成！」
 阿明：「……今天就到這裡吧。」`;
 // 2026-11-21 新場景測試章：9 個新場景各走一次，每場至少一個「句子提到才跳出來」的物件
+// 範例章「大場面與漩渦示範」（2026-11-28 使用者要求留著，讓別人知道效果）：物件損毀、大場面、凹洞版面、漩渦、重複句子
+const BIG_TEST = `【場景：古堡・黃昏】
+夕陽把古堡的城牆染成橘紅色，城門兩側點起了火把，旗子在風裡啪啪作響。
+騎士握緊長槍，一步一步走向城門。
+黑騎士：「你走不出這座城堡。」
+騎士：「那就試試看。」
+騎士一腳踢倒火把，火星濺上了旗子。
+【大場面】長槍貫穿了他的胸膛！
+碎石還在往下掉，煙塵從裂開的城牆裡湧出來，把夕陽染成灰色。倒下的火把滾到門邊，火苗沿著碎掉的木門爬上去，發出劈啪的聲音。
+黑騎士低頭看著胸口的長槍，好像還不明白發生了什麼事，手裡的劍慢慢滑落。城門外的風灌進來，吹散了瀰漫的灰。
+遠處傳來鐘聲，一聲，又一聲，像是在數這座城堡最後的時間。騎士鬆開手，退了一步，看著那道從城牆一路裂到天空的缺口。
+騎士：「……結束了。」
+【場景：古堡・夜晚】
+夜裡，騎士一個人坐在倒塌的城門前。
+他閉上眼睛，那一刻又回來了。
+【漩渦】為什麼又是我。
+為什麼要回來，為什麼要回來，為什麼要回來。
+騎士：「……我得走了。」`;
 const SCENE_TEST = `【場景：地下室・夜晚】
 阿明沿著樓梯走下地下室，頭頂的燈泡微微晃著。
 角落堆滿了紙箱和雜物。
@@ -1158,6 +1224,7 @@ function fixData(d) {
   d.seen = Array.isArray(d.seen) ? d.seen : [];   // 新版附的範例章只加一次（使用者刪掉就不會再出現）
   if (!d.seen.includes('sfxtest1')) { d.novel.push({ id: uid(), title: '音效與場景測試', text: SFX_TEST, fx: {} }); d.seen.push('sfxtest1'); }
   if (!d.seen.includes('scenetest1')) { d.novel.push({ id: uid(), title: '新場景測試', text: SCENE_TEST, fx: {} }); d.seen.push('scenetest1'); }
+  if (!d.seen.includes('bigtest1')) { d.novel.push({ id: uid(), title: '大場面與漩渦示範', text: BIG_TEST, fx: {} }); d.seen.push('bigtest1'); }
   [...d.diary, ...d.novel].forEach(c => {
     c.fx = c.fx || {}; c.text = c.text || ''; c.title = c.title || '';
     for (const o of Object.values(c.fx)) if (o.scene) { o.base = o.scene === 'room' ? 'indoor' : 'alley'; delete o.scene; }   // 舊版背景設定轉換
@@ -1249,7 +1316,10 @@ function parse(text, mode) {
     const raw = raw0.trim(); if (!raw) return;
     const o = { line, raw, big: false }; let t = raw, m;
     if ((m = t.match(/^【場景[：:](.+?)】$/))) { o.type = 'scene'; o.name = m[1].trim(); o.text = ''; out.push(o); return; }
-    if (t.startsWith('【大場面】')) { o.big = true; t = t.slice(5).trim(); }
+    for (let g = 0; g < 2; g++) {   // 行首標記：【大場面】【漩渦】，順序不拘
+      if (t.startsWith('【大場面】')) { o.big = true; t = t.slice(5).trim(); }
+      if (t.startsWith('【漩渦】')) { o.vortex = true; t = t.slice(4).trim(); }
+    }
     if (mode === 'novel' && (m = t.match(/^([^：:「」\s]{1,8})[：:]\s*「([\s\S]*)」$/))) { o.type = 'say'; o.who = m[1]; o.text = m[2]; }
     else { o.type = mode === 'novel' ? 'narr' : 'diary'; o.text = t; }
     // 重點文字：用 *重點* 或 ＊重點＊ 包起來；播放時不顯示星號，那幾個字變色強調
@@ -1313,6 +1383,19 @@ function paceOf(text, tone, mul) {
     return { d: Math.round(d / (mul || 1)), m };
   });
 }
+// ── 大場面／漩渦／物件損毀（2026-11-28） ──
+// 破壞字＋同一句的物件名 → 那個物件換成損毀版本（維持到換場景）
+const BREAK_RE = /撞穿|撞破|撞碎|撞倒|撞爛|撞斷|打碎|打破|打爛|打穿|打斷|砸碎|砸爛|砸破|砸毀|砸穿|炸毀|炸開|炸飛|炸爛|炸碎|炸斷|劈開|劈碎|劈斷|踢破|踢爛|踢倒|踹開|踹破|踹倒|轟碎|轟開|轟爛|擊碎|擊毀|擊穿|摧毀|毀掉|毀壞|燒毀|倒塌|崩塌|坍塌|碎裂|裂開|斷裂|粉碎|折斷|壓垮|掀翻|翻倒|推倒|貫穿/;
+const BIG_DEF = { shatter: 3, hole: 3 }, VORTEX_DEF = { speed: 1, arms: 6, dens: 4 };
+// 一直重複的句子：同一行裡同一句出現 3 次以上，或跟前兩行一模一樣 → 自動用漩渦
+function isRepeat(paras, k) {
+  const p = paras[k]; if (!p || !p.text) return false;
+  const parts = p.text.split(/[，。！？、…⋯!?\s]+/).map(s => s.trim()).filter(s => s.length >= 2);
+  const cnt = new Map(); for (const s of parts) cnt.set(s, (cnt.get(s) || 0) + 1);
+  if ([...cnt.values()].some(n => n >= 3)) return true;
+  const a = paras[k - 1], b = paras[k - 2];
+  return !!(a && b && a.text === p.text && b.text === p.text);
+}
 // 替換效果：把 key 變成一個效果的內容（不含位置）
 function makeFx(key, cur) {
   if (key.startsWith('obj:')) { const id = key.slice(4); if (!OBJS.some(o => o.id === id)) return null; return { kind: 'obj', obj: id, snd: objSound(id, cur.time) }; }
@@ -1338,7 +1421,16 @@ function effAll(ch, paras) {
         if (m) list.push({ key: 'obj:' + o.id, kind: 'obj', obj: o.id, snd: objSound(o.id, cur.time), at: m.index, len: m[0].length, auto: true });
       }
       list.push(...libFx(p));
+      const bm = BREAK_RE.exec(p.text);   // 物件損毀：破壞字＋這個場景裡（或這一句剛加上）的物件名
+      if (bm) for (const o of OBJS) {
+        if (o.base !== cur.base) continue;
+        const m = o.noun.exec(p.text); if (!m) continue;
+        if (!cur.objs.includes(o.id) && !list.some(f => f.kind === 'obj' && f.obj === o.id)) continue;
+        list.push({ key: 'break:' + o.id, kind: 'break', obj: o.id, at: Math.max(bm.index, m.index), len: 1, auto: true });
+      }
+      if (p.vortex || isRepeat(paras, paras.indexOf(p))) list.push({ key: 'vortex', kind: 'vortex', at: (p.text || '').length, auto: !p.vortex, opt: Object.assign({}, VORTEX_DEF, ov.vortex) });
     }
+    for (const f of list) if (f.kind === 'big') f.opt = Object.assign({}, BIG_DEF, ov.bigo);
     for (const key of ov.add || []) {
       if (list.some(f => f.key === key)) continue;
       if (key.startsWith('obj:')) {
@@ -1382,6 +1474,8 @@ function fxInfo(f, p) {
   if (f.kind === 'bed') return { cls: 'rain', label: '場景音效：' + f.beds.map(b => BEDN[b]).join('＋') + '（第一段後轉背景）' };
   if (f.kind === 'pace') return { cls: 'pace', label: '節奏：' + TONES[f.tone][0] + '・' + TONES[f.tone][1] + '　×' + f.speed.toFixed(1) };
   if (f.kind === 'obj') return { cls: 'scn', label: (f.swapTo ? '⇄ ' : '') + '＋物件：' + objName(f.obj) + (f.snd ? '（含' + BEDN[f.snd] + '）' : '') };
+  if (f.kind === 'break') return { cls: 'hit', label: '物件損毀：' + objName(f.obj) };
+  if (f.kind === 'vortex') return { cls: 'vtx', label: '漩渦' + (f.auto ? '（重複的句子）' : '') };
   const it = libItem(f.id); if (!it) return { cls: '', label: '（已刪除）' };
   const cls = it.kind === 'bgm' ? 'bgm' : it.src === 'file' ? 'file' : ({ ambient: 'rain', steps: 'step', impact: 'hit', big: 'big', sfx: 'sfx' }[it.kind] || 'file');
   let label = (f.swapTo ? '⇄ ' : '') + (it.kind === 'bgm' ? '背景音樂：' : '') + it.name + (f.act === 'on' ? ' 開始' : f.act === 'off' ? ' 停止' : '');
@@ -1390,7 +1484,7 @@ function fxInfo(f, p) {
 }
 
 // ════════════ 聲音（程式合成＋匯入音檔） ════════════
-let sfxOn = false, ttsOn = false;
+let sfxOn = false, ttsOn = false, readOn = false;   // readOn＝讀字（只閃字，不出聲）
 const AU = {
   ac: null,
   start() {
@@ -2032,6 +2126,7 @@ function speak(text) {
 const STAGE_HTML = `<div class="stage">
   <div class="scenes"></div>
   <canvas class="rain"></canvas><div class="shade"></div><div class="flash"></div>
+  <div class="holebox"><div class="veil"></div><div class="hflow"></div></div>
   <div class="place"></div><div class="log"></div><div class="talk"></div>
   <div class="dbox"><div class="dtag">日記</div><div class="dtext"></div><div class="next">▼</div></div>
   <div class="tcard"><div></div></div>
@@ -2043,7 +2138,8 @@ class Stage {
     this.player = player; this.root = host.querySelector('.stage');
     const q = s => this.root.querySelector(s);
     Object.assign(this, { scenes: q('.scenes'), log: q('.log'), talk: q('.talk'), placeEl: q('.place'), dbox: q('.dbox'), dtext: q('.dtext'),
-      nextEl: q('.next'), tcard: q('.tcard'), flashEl: q('.flash'), cv: q('.rain') });
+      nextEl: q('.next'), tcard: q('.tcard'), flashEl: q('.flash'), cv: q('.rain'), hflow: q('.hflow') });
+    this.hole = null;
     this.cx = this.cv.getContext('2d');
     Object.assign(this, { run: 0, skip: null, drops: [], rainLevel: 0, rainTarget: 0, raf: 0, lastT: 0, stepTimer: 0, place: 'outdoor', mode: 'novel', title: '', sceneName: '' });
     this.colors = new Map(); this.sides = new Map(); this.lastSide = 'right';
@@ -2109,6 +2205,7 @@ class Stage {
     this.sc = Object.assign({}, sc, { objs: [...sc.objs] });
     this.place = INDOOR.has(sc.base) ? 'indoor' : 'outdoor';
     if (this.player) AU.setEcho(sc.base === 'basement' || !!sc.cave);   // 地下室、洞穴：音效加回音
+    this.exitHole(); this.endFx();   // 換場景：凹洞版面、漩渦都結束，損毀只留在原場景
     const layer = document.createElement('div'); layer.className = 'layer'; layer.innerHTML = drawScene(this.sc);
     const olds = [...this.scenes.children];
     this.scenes.appendChild(layer);
@@ -2121,7 +2218,7 @@ class Stage {
     if (o.needs && !this.sc.objs.includes(o.needs)) { this.sc.objs.push(o.needs); fresh.add(o.needs); }
     if (!this.sc.objs.includes(o.id)) { this.sc.objs.push(o.id); fresh.add(o.id); }
     if (!fresh.size) return;
-    const layer = this.scenes.lastElementChild; if (layer) layer.innerHTML = drawScene(this.sc, instant ? null : fresh);
+    const layer = this.scenes.lastElementChild; if (layer) { layer.innerHTML = drawScene(this.sc, instant ? null : fresh); this.decorateAll(layer); }
     if (f.snd && !this.beds.includes(f.snd)) { this.beds.push(f.snd); if (this.sound()) AU.setBeds(this.beds); }
   }
   flip(containers, mutate, instant) {
@@ -2211,6 +2308,276 @@ class Stage {
       { transform: 'translate(-1.8%,-1%) scale(1.03)' }, { transform: 'translate(1.2%,1%)' }, { transform: 'translate(-.5%,.3%)' }, { transform: 'none' }];
     [this.scenes, this.log, this.talk, this.dbox, this.placeEl].forEach(n => n.animate(quake, { duration: 950, easing: 'ease-out' }));
   }
+  // ══ 大場面新版、物件損毀、凹洞版面、漩渦（2026-11-28） ══
+  readFlash() { return this.player && (readOn || ttsOn); }   // 讀字＝只閃字；朗讀＝閃字＋語音；兩個都關＝不閃、不崩塌
+  endFx() {
+    this.root.querySelectorAll('.bigfx, .vortex').forEach(n => n.remove());
+    delete this.root.dataset.vortex; this.vtx = null;
+  }
+  // ── 物件損毀 ──
+  breakObj(oid, instant) {
+    this.sc.broken = this.sc.broken || [];
+    if (!this.sc.broken.includes(oid)) this.sc.broken.push(oid);
+    const layer = this.scenes.lastElementChild; if (!layer) return;
+    layer.querySelectorAll(`.obj[data-o="${oid}"]`).forEach(gEl => {
+      if (gEl.classList.contains('broken')) return;
+      gEl.setAttribute('style', brokenStyle(oid)); gEl.classList.add('broken');
+      if (!instant) { gEl.classList.add('bnew'); setTimeout(() => gEl.classList.remove('bnew'), 900); }
+      this.decorate(gEl, instant);
+    });
+  }
+  decorateAll(layer) { layer.querySelectorAll('.obj.broken').forEach(gEl => this.decorate(gEl, true)); if ((this.sc.broken || []).includes('__base')) this.breakBase(true); }
+  breakBase(instant) {   // 大場面：底圖本身（城牆、地面）也裂開，地上散一層碎石
+    this.sc.broken = this.sc.broken || []; if (!this.sc.broken.includes('__base')) this.sc.broken.push('__base');
+    const layer = this.scenes.lastElementChild, svg = layer && layer.querySelector('svg'); if (!svg || svg.querySelector('.basecrack')) return;
+    const NS = 'http://www.w3.org/2000/svg', gEl = document.createElementNS(NS, 'g'); gEl.setAttribute('class', 'basecrack');
+    let s = 7; const rnd = () => { s = (s * 1103515245 + 12345) >>> 0; return (s >>> 8) / 16777216; };
+    // 裂縫：從中心往外越來越細（一段一段畫，粗細遞減），亮色的邊在下面一點，看起來像真的裂口而不是畫上去的線
+    let dark = '', lite = '';
+    for (let i = 0; i < 9; i++) {
+      const a = i / 9 * Math.PI * 2 + .2; let x = 800 + Math.cos(a) * 30, y = 430 + Math.sin(a) * 22;
+      const segs = 4 + Math.floor(rnd() * 3), w0 = 11 - (i % 3) * 3;
+      for (let k = 0; k < segs; k++) {
+        const aa = a + (rnd() - .5) * .8, nx = x + Math.cos(aa) * (55 + rnd() * 65), ny = y + Math.sin(aa) * (38 + rnd() * 45), w = Math.max(1.2, w0 * (1 - k / segs));
+        dark += `<line x1="${x.toFixed(0)}" y1="${y.toFixed(0)}" x2="${nx.toFixed(0)}" y2="${ny.toFixed(0)}" stroke-width="${w.toFixed(1)}"/>`;
+        lite += `<line x1="${x.toFixed(0)}" y1="${(y + w * .6).toFixed(0)}" x2="${nx.toFixed(0)}" y2="${(ny + w * .6).toFixed(0)}" stroke-width="${(w * .45).toFixed(1)}"/>`;
+        if (k === 1 && rnd() < .6) { const ba = aa + (rnd() < .5 ? .9 : -.9); dark += `<line x1="${nx.toFixed(0)}" y1="${ny.toFixed(0)}" x2="${(nx + Math.cos(ba) * 70).toFixed(0)}" y2="${(ny + Math.sin(ba) * 50).toFixed(0)}" stroke-width="${(w * .5).toFixed(1)}"/>`; }
+        x = nx; y = ny;
+      }
+    }
+    let html = `<g stroke="#e8d6b8" stroke-linecap="round" opacity=".28">${lite}</g><g stroke="#0d0807" stroke-linecap="round" opacity=".85">${dark}</g><g>`;
+    for (let i = 0; i < 26; i++) { const r = 10 + rnd() * 34, x = 300 + rnd() * 1000, y = 840 + rnd() * 50; html += `<polygon points="${x - r},${y} ${x - r * .4},${y - r * .8} ${x + r * .5},${y - r * .6} ${x + r},${y} ${x},${y + r * .3}" fill="${['#4e4038', '#6b5a4c', '#2f2722'][i % 3]}"/>`; }
+    html += '</g><rect width="1600" height="900" fill="#1a0f0a" opacity=".18"/>';
+    gEl.innerHTML = html; svg.appendChild(gEl);
+    if (!instant) gEl.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, easing: 'ease-out' });
+  }
+  decorate(gEl, instant) {   // 裂縫（跟著物件一起歪）＋地上的碎石（不跟著歪）
+    if (gEl.dataset.deco) return;
+    let bb; try { bb = gEl.getBBox(); } catch (e) { return; }
+    if (!bb || bb.width < 4) return;
+    gEl.dataset.deco = '1';
+    const NS = 'http://www.w3.org/2000/svg', mk = (t, a) => { const e = document.createElementNS(NS, t); for (const k in a) e.setAttribute(k, a[k]); return e; };
+    let h = 0; for (const c of gEl.dataset.o || '') h = (h * 31 + c.charCodeAt(0)) >>> 0;
+    const rnd = () => { h = (h * 1103515245 + 12345) >>> 0; return (h >>> 8) / 16777216; };
+    const sw = Math.max(2, Math.min(7, bb.width / 70));
+    for (let c = 0; c < 2 + (bb.width > 300 ? 1 : 0); c++) {
+      let x = bb.x + bb.width * (.25 + rnd() * .5), y = bb.y + bb.height * rnd() * .15, d = `M${x.toFixed(1)} ${y.toFixed(1)}`;
+      for (let k = 0; k < 4; k++) { x += (rnd() - .5) * bb.width * .22; y += bb.height * (.12 + rnd() * .1); d += ` L${x.toFixed(1)} ${y.toFixed(1)}`; }
+      gEl.appendChild(mk('path', { d, fill: 'none', stroke: '#140d0a', 'stroke-width': sw, 'stroke-linejoin': 'round', opacity: .8 }));
+    }
+    const deb = mk('g', { class: 'debris' }), base = bb.y + bb.height, n = 5 + Math.round(Math.min(6, bb.width / 80));
+    for (let i = 0; i < n; i++) {
+      const r = Math.max(5, Math.min(40, bb.width / 14)) * (.5 + rnd()), x = bb.x - bb.width * .1 + rnd() * bb.width * 1.2, y = base - r * .3 + rnd() * r * .6;
+      const pts = [[x - r, y], [x - r * .4, y - r * .8], [x + r * .5, y - r * .6], [x + r, y], [x + r * .2, y + r * .35]].map(p => p.map(v => v.toFixed(1)).join(',')).join(' ');
+      const bit = mk('polygon', { points: pts, fill: ['#5d4b3f', '#7a6656', '#3e322b'][i % 3], class: 'bit' });
+      deb.appendChild(bit);
+      if (!instant) bit.animate([{ transform: `translate(${(rnd() - .5) * 60}px,${-60 - rnd() * 90}px) rotate(${(rnd() - .5) * 200}deg)`, opacity: 0 }, { opacity: 1, offset: .2 }, { transform: 'none', opacity: 1 }], { duration: 650 + rnd() * 300, easing: 'cubic-bezier(.5,0,.8,1)', fill: 'backwards' });
+    }
+    gEl.after(deb);
+  }
+  breakCenter(instant) {   // 大場面：畫面中間附近（最多 3 個）的物件損毀
+    const layer = this.scenes.lastElementChild; if (!layer) return;
+    const R = this.root.getBoundingClientRect(); if (!R.width) return;
+    const cx = R.left + R.width / 2, cy = R.top + R.height / 2;
+    const cand = [...layer.querySelectorAll('.obj[data-o]')].map(e => { const b = e.getBoundingClientRect(); return { e, d: Math.hypot((b.left + b.width / 2 - cx) / R.width, (b.top + b.height / 2 - cy) / R.height * .6), w: b.width }; })
+      .filter(x => x.w > R.width * .03 && x.d < .42).sort((a, b) => a.d - b.d).slice(0, 3);
+    cand.forEach(x => this.breakObj(x.e.dataset.o, instant));
+    this.breakBase(instant);
+  }
+  // ── 大場面：整句放大撲滿畫面，從中間裂開成碎片飛走（不飛回來） ──
+  async bigScene(text, opt, my) {
+    const lv = Math.max(1, Math.min(5, +opt.shatter || 3)), W = 1600, H = 900, cx = W / 2, cy = H / 2;
+    const t = [...text.replace(/\s+/g, '')];
+    let lines = [t.join('')];
+    if (t.length > 6) { let cut = Math.ceil(t.length / 2); for (let d = 0; d < 3; d++) { if (/[，、。！？]/.test(t[cut - 1 + d] || '')) { cut = cut + d; break; } } lines = [t.slice(0, cut).join(''), t.slice(cut).join('')]; }
+    const longest = Math.max(...lines.map(l => [...l].length)), fs = Math.min(260, 1480 / Math.max(1, longest), lines.length > 1 ? 330 : 520);
+    const id = 'bg' + (drawN++), NS = 'http://www.w3.org/2000/svg';
+    const txt = lines.map((l, j) => `<text x="${cx}" y="${cy + fs * (j - (lines.length - 1) / 2) + fs * .36}" text-anchor="middle" font-size="${fs}" font-weight="900" fill="#fff4e0" stroke="#3a0d0d" stroke-width="${fs / 22}" paint-order="stroke" font-family="Noto Serif TC, Source Han Serif TC, PMingLiU, serif" letter-spacing="${fs / 25}">${esc(l)}</text>`).join('');
+    // 碎片：從中心放射的扇形，破碎度越高片數越多、圈數越多
+    const n = 6 + lv * 5, rings = lv >= 4 ? [0, 170, 360, 1500] : [0, 260, 1500];
+    let clips = '', shards = '';
+    for (let i = 0; i < n; i++) for (let r = 0; r < rings.length - 1; r++) {
+      const a1 = i / n * Math.PI * 2 + (r % 2) * .12, a2 = (i + 1) / n * Math.PI * 2 + (r % 2) * .12;
+      const pts = [[a1, rings[r]], [a2, rings[r]], [a2, rings[r + 1]], [a1, rings[r + 1]]].map(([a, rr]) => `${(cx + Math.cos(a) * rr).toFixed(1)},${(cy + Math.sin(a) * rr * .7).toFixed(1)}`).join(' ');
+      clips += `<clipPath id="${id}c${i}_${r}"><polygon points="${pts}"/></clipPath>`;
+      shards += `<g class="sh" data-a="${((a1 + a2) / 2).toFixed(3)}" data-r="${r}"><g clip-path="url(#${id}c${i}_${r})"><use href="#${id}t"/></g></g>`;
+    }
+    let cracks = '';
+    for (let i = 0; i < 3 + lv * 2; i++) {
+      const a = i / (3 + lv * 2) * Math.PI * 2 + .3; let d = `M${cx} ${cy}`;
+      for (let k = 1; k <= 5; k++) { const rr = k * 130, j = Math.sin(i * 7 + k) * .18; d += ` L${(cx + Math.cos(a + j) * rr).toFixed(1)} ${(cy + Math.sin(a + j) * rr * .72).toFixed(1)}`; }
+      cracks += `<path d="${d}" pathLength="1" stroke-dasharray="1" stroke-dashoffset="1"/>`;
+    }
+    const box = document.createElement('div'); box.className = 'bigfx';
+    box.innerHTML = `<svg viewBox="0 0 ${W} ${H}" preserveAspectRatio="xMidYMid slice"><defs><g id="${id}t">${txt}</g>${clips}
+      <radialGradient id="${id}fl"><stop offset="0" stop-color="#fff" stop-opacity=".7"/><stop offset=".45" stop-color="#ffd9b0" stop-opacity=".2"/><stop offset="1" stop-color="#000" stop-opacity=".55"/></radialGradient></defs>
+      <rect class="bgl" width="${W}" height="${H}" fill="url(#${id}fl)" opacity="0"/><g class="whole"><use href="#${id}t"/></g><g class="shs" style="display:none">${shards}</g>
+      <g class="cr" fill="none" stroke="#fff" stroke-width="5" opacity=".9">${cracks}</g></svg>`;
+    this.root.appendChild(box);
+    const svg = box.firstElementChild, whole = svg.querySelector('.whole');
+    // 1. 巨字撲上來，停一拍
+    svg.querySelector('.bgl').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 300, fill: 'forwards' });
+    whole.animate([{ transform: 'scale(1.6)', opacity: 0 }, { transform: 'scale(.97)', opacity: 1, offset: .7 }, { transform: 'none', opacity: 1 }], { duration: 320, easing: 'cubic-bezier(.2,.9,.3,1)', fill: 'both' });
+    whole.style.transformOrigin = `${cx}px ${cy}px`;
+    if (this.sound()) AU.punch('slam');
+    await this.sl(650); if (my !== this.run) return box.remove();
+    // 2. 裂縫從中心長出去
+    svg.querySelectorAll('.cr path').forEach((p, i) => p.animate([{ strokeDashoffset: 1 }, { strokeDashoffset: 0 }], { duration: 260, delay: i * 18, fill: 'forwards', easing: 'ease-out' }));
+    await this.sl(360); if (my !== this.run) return box.remove();
+    // 3. 碎開：碎片往外飛走、淡出；同時中間的物件損毀、閃光、畫面震動
+    whole.style.display = 'none'; svg.querySelector('.shs').style.display = '';
+    svg.querySelector('.cr').animate([{ opacity: .9 }, { opacity: 0 }], { duration: 400, fill: 'forwards' });
+    const k = lv / 3;
+    svg.querySelectorAll('.sh').forEach((s, i) => {
+      const a = +s.dataset.a, r = +s.dataset.r, far = (r ? 520 : 260) * (0.7 + k * .5) * (0.8 + Math.random() * .5);
+      const dx = Math.cos(a) * far, dy = Math.sin(a) * far * .7 + 160 + Math.random() * 120, rot = (Math.random() - .5) * 120 * (0.6 + k * .4);
+      s.style.transformBox = 'fill-box'; s.style.transformOrigin = '50% 50%';
+      s.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .25}px,${dy * .1}px) rotate(${rot * .2}deg)`, opacity: 1, offset: .2 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.8)`, opacity: 0 }],
+        { duration: 1200 + Math.random() * 500, delay: Math.random() * 80, easing: 'cubic-bezier(.3,.6,.6,1)', fill: 'forwards' });
+    });
+    svg.querySelector('.bgl').animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1400, fill: 'forwards' });
+    this.flashEl.animate([{ opacity: 1 }, { opacity: .15 }, { opacity: .7 }, { opacity: 0 }], { duration: 650, easing: 'ease-out' });
+    const quake = [{ transform: 'none' }, { transform: 'translate(-3%,2%) rotate(-1.2deg) scale(1.05)' }, { transform: 'translate(2.6%,-1.8%) rotate(1deg) scale(1.04)' },
+      { transform: 'translate(-1.8%,-1%) scale(1.03)' }, { transform: 'translate(1.2%,1%)' }, { transform: 'translate(-.5%,.3%)' }, { transform: 'none' }];
+    [this.scenes, this.talk, this.dbox, this.placeEl, this.hflow].forEach(nd => nd.animate(quake, { duration: 950, easing: 'ease-out' }));
+    if (this.sound()) AU.big();
+    this.breakCenter(false);
+    setTimeout(() => box.remove(), 2000 / this.rate);   // 碎片飛走後拿掉（分頁在背景時動畫不跑完也會拿掉）
+    if (this.mode === 'novel') this.enterHole(opt, false);
+    await this.sl(1500);
+  }
+  // ── 凹洞版面：旁白鋪滿畫面，中間參差的一塊不排字（洞不畫出來） ──
+  enterHole(opt, instant) {
+    this.flushRows(instant);
+    this.hole = { size: Math.max(1, Math.min(5, +opt.hole || 3)), grow: 0, eaten: 0 };
+    this.hflow.textContent = ''; this.root.dataset.hole = '';
+    if (!instant) this.root.querySelector('.holebox').animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, easing: 'ease' });
+  }
+  exitHole() { this.hole = null; if (this.hflow) this.hflow.textContent = ''; delete this.root.dataset.hole; }
+  holeRim(W, H) {
+    const h = this.hole, top = H * .1, bot = H * .54, cx = W / 2, cy = (top + bot) / 2;
+    const rx = W * (.06 + .024 * h.size) * (1 + h.grow), ry = Math.min((bot - top) * .4, H * (.05 + .012 * h.size) * (1 + h.grow * .6));   // 上下至少留兩行字圍住洞
+    const rim = [];
+    for (let i = 0; i < 46; i++) { const a = i / 46 * Math.PI * 2, j = 1 + Math.sin(i * 2.7) * .12 + ((i * 37) % 11 - 5) / 35; rim.push([cx + Math.cos(a) * rx * j, cy + Math.sin(a) * ry * j]); }
+    return { rim, top, bot, cx, cy };
+  }
+  holeLayout(instant) {
+    if (!this.hole) return;
+    const R = this.root.getBoundingClientRect(), W = R.width, H = R.height; if (!W) return;
+    this.hflow.querySelectorAll('.ch.gone').forEach(s => s.remove());   // 已經崩塌掉進洞裡的字：從排版拿掉
+    const cs = getComputedStyle(this.hflow), fs = parseFloat(cs.fontSize) || 14, lh = fs * 1.75;
+    const ctx = this._mctx || (this._mctx = document.createElement('canvas').getContext('2d')); ctx.font = `${fs}px ${cs.fontFamily}`;
+    const { rim, top, bot } = this.holeRim(W, H), x0 = W * .04, x1 = W * .96, pad = fs * .3;
+    const range = (yt, yb) => {
+      let mn = Infinity, mx = -Infinity;
+      for (let s = 0; s <= 6; s++) { const yy = yt + (yb - yt) * s / 6; for (let i = 0; i < rim.length; i++) { const [ax, ay] = rim[i], [bx, by] = rim[(i + 1) % rim.length]; if ((ay - yy) * (by - yy) <= 0 && ay !== by) { const x = ax + (yy - ay) / (by - ay) * (bx - ax); mn = Math.min(mn, x); mx = Math.max(mx, x); } } }
+      return mn === Infinity ? null : [mn - pad, mx + pad];
+    };
+    const segD = (px, py, ax, ay, bx, by) => { const vx = bx - ax, vy = by - ay, l = vx * vx + vy * vy || 1, u = Math.max(0, Math.min(1, ((px - ax) * vx + (py - ay) * vy) / l)); return Math.hypot(px - ax - u * vx, py - ay - u * vy); };
+    const PUNCT = '，。、！？；：」』）…⋯';
+    for (let tries = 0; tries < 30; tries++) {
+      const chs = [...this.hflow.querySelectorAll('.ch')];
+      const pos = []; let i = 0, y = top, ok = true;
+      while (i < chs.length) {
+        if (y + lh > bot) { ok = false; break; }
+        const r = range(y + lh * .15, y + lh * .85), segs = r ? [[x0, r[0]], [r[1], x1]] : [[x0, x1]];
+        let brk = false, rowUsed = false;
+        for (const [a, b] of segs) {
+          let x = a;
+          while (i < chs.length) {
+            if (chs[i].dataset.p && rowUsed) { brk = true; break; }   // 新的一段從新的一行開始
+            const w = ctx.measureText(chs[i].textContent).width;
+            if (x + w > b && !(PUNCT.includes(chs[i].textContent) && x + w <= b + fs)) break;   // 標點不放行首：可以稍微超出
+            pos[i] = [x, y, w]; x += w; i++; rowUsed = true;
+          }
+          if (brk) break;
+        }
+        y += lh;
+      }
+      if (ok) {
+        chs.forEach((c, j) => {
+          const [x, yy, w] = pos[j], ox = c._x, oy = c._y;
+          c.style.left = x + 'px'; c.style.top = yy + 'px'; c._x = x + w / 2; c._y = yy + lh / 2;
+          let d = Infinity; for (let k = 0; k < rim.length; k++) { const [ax, ay] = rim[k], [bx, by] = rim[(k + 1) % rim.length]; d = Math.min(d, segD(c._x, c._y, ax, ay, bx, by)); }
+          c._d = d;
+          if (!instant && ox != null && (Math.abs(ox - c._x) > 1 || Math.abs(oy - c._y) > 1)) c.animate([{ translate: `${ox - c._x}px ${oy - c._y}px` }, { translate: '0 0' }], { duration: 420, easing: 'cubic-bezier(.2,.8,.2,1)' });
+        });
+        this.hole.lh = lh; this.hole.fs = fs; this.hole.cx = W / 2; this.hole.cy = (top + bot) / 2;
+        return;
+      }
+      // 放不下：最舊的一段淡出拿掉，再排一次
+      const first = chs[0]; let j = 1; while (j < chs.length && !chs[j].dataset.p) j++;
+      chs.slice(0, Math.max(1, j)).forEach(c => c.remove());
+      if (!first) return;
+    }
+  }
+  crumble() {   // 讀字時：讀過、而且在洞口邊緣的字崩塌掉進洞裡，吃掉越多洞口越大
+    const h = this.hole; if (!h || !h.lh) return;
+    const reach = Math.min(h.lh * 4, h.lh * .8 + h.eaten * h.fs * .05);
+    for (const q of this.hflow.querySelectorAll('.ch.show:not(.gone)')) {
+      if (!(q._d < reach)) continue;
+      q.classList.add('gone'); h.eaten++;
+      const dx = (h.cx - q._x) * .55, dy = (h.cy - q._y) * .4 + h.lh * 1.5, rot = (Math.random() - .5) * 220;
+      q.animate([{ transform: 'none', opacity: 1 }, { transform: `translate(${dx * .15}px,${-h.lh * .15}px) rotate(${rot * .1}deg)`, opacity: 1, offset: .15 }, { transform: `translate(${dx}px,${dy}px) rotate(${rot}deg) scale(.35)`, opacity: 0 }],
+        { duration: 1100 + Math.random() * 400, delay: 450 + Math.random() * 250, easing: 'cubic-bezier(.5,0,.9,.6)', fill: 'forwards' });
+      setTimeout(() => { q.style.opacity = '0'; }, 2300 / this.rate);
+    }
+    h.grow = Math.min(1.1, h.eaten * .006);   // 下一次重排時洞會比較大
+  }
+  // ── 漩渦：同一句話首尾相接排成旋臂，慢慢被捲進中心；點一下（下一句）或約 6 秒後收掉 ──
+  async vortexRun(text, opt, my) {
+    const line = text.replace(/\s+/g, '') || '…';
+    const TURN = 5.5, PEND = .9, GAPS = [2.2, 1.7, 1.35, 1.05, .85];
+    const SPEED = Math.max(.3, Math.min(2.5, +opt.speed || 1)), ARMS = Math.max(2, Math.min(9, Math.round(+opt.arms || 6))), GAP = GAPS[Math.max(1, Math.min(5, Math.round(+opt.dens || 4))) - 1];
+    const box = document.createElement('div'); box.className = 'vortex'; this.root.appendChild(box); this.root.dataset.vortex = '';
+    box.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 900, fill: 'backwards' });
+    const items = [], span = () => { const e = document.createElement('span'); box.appendChild(e); items.push(e); return e; };
+    let tb = null, sAcc = 0, last = 0, endAt = 0, live = true, beat = 0;
+    const build = (w, fs) => {
+      const R = w * .6, N = 800, L = [0], pos = p => { const r = R * Math.pow(1 - p, 1.4), a = p * TURN; return [Math.cos(-a) * r, Math.sin(-a) * r * .62]; };
+      let prev = pos(0);
+      for (let i = 1; i <= N; i++) { const p = i / N * PEND, q = pos(p); L.push(L[i - 1] + Math.hypot(q[0] - prev[0], q[1] - prev[1]) / (fs * (.3 + (1 - p) * 1.1) * GAP)); prev = q; }
+      tb = { w, R, N, L, Lmax: L[N] };
+    };
+    const pAt = v => { const L = tb.L; let lo = 0, hi = tb.N; while (hi - lo > 1) { const m = (lo + hi) >> 1; if (L[m] <= v) lo = m; else hi = m; } return (lo + (v - L[lo]) / ((L[hi] - L[lo]) || 1)) / tb.N * PEND; };
+    const frame = now => {
+      if (!live) return;
+      if (my !== this.run) { live = false; return; }
+      const b = this.root.getBoundingClientRect(), cx = b.width / 2, cy = b.height / 2;
+      if (!b.width) { requestAnimationFrame(frame); return; }
+      if (!tb || tb.w !== b.width) build(b.width, b.width * .025);
+      sAcc += Math.min(.1, Math.max(0, (now - (last || now)) / 1000)) * SPEED * this.rate; last = now;
+      const e = endAt ? Math.min(1, (now - endAt) / 1200) : 0, ee = e * e * (3 - 2 * e);
+      let used = 0;
+      for (let arm = 0; arm < ARMS; arm++) {
+        const a0 = arm / ARMS * Math.PI * 2;
+        for (let g2 = Math.ceil(sAcc - tb.Lmax); g2 <= Math.floor(sAcc); g2++) {
+          const v = sAcc - g2; let p = pAt(v); p = p + (1 - p) * ee;
+          const r = tb.R * Math.pow(1 - p, 1.4), a = a0 + p * TURN;
+          const x = cx + Math.cos(-a) * r, y = cy + Math.sin(-a) * r * .62, sc = .3 + (1 - p) * 1.1;
+          const op = Math.min(1, v / 1.5) * Math.min(1, (PEND - p) / .2 + .05) * (1 - ee);
+          const el = items[used] || span(); used++;
+          const ch = [...line][(((g2 + arm * 3) % [...line].length) + [...line].length) % [...line].length];
+          if (el.textContent !== ch) el.textContent = ch;
+          el.style.transform = `translate(${x.toFixed(1)}px,${y.toFixed(1)}px) translate(-50%,-50%) scale(${sc.toFixed(3)})`;
+          el.style.opacity = Math.max(0, op).toFixed(3);
+          el.style.filter = p > .6 ? `blur(${((p - .6) * 4).toFixed(2)}px)` : '';
+        }
+      }
+      for (let i = used; i < items.length; i++) items[i].style.opacity = '0';
+      if (e >= 1) { live = false; return; }
+      requestAnimationFrame(frame);
+    };
+    requestAnimationFrame(frame);
+    if (this.sound()) { AU.sfx('heart'); beat = setInterval(() => { if (my === this.run && this.sound()) AU.sfx('heart'); }, 2600 / this.rate); }   // 底下慢心跳
+    await this.wait(6000, my);   // 點一下＝下一句，漩渦結束；自動播放約 6 秒
+    clearInterval(beat);
+    endAt = performance.now(); delete this.root.dataset.vortex;
+    box.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 1200, fill: 'forwards' });
+    await this.sl(1250);
+    live = false; box.remove();
+    return my === this.run;
+  }
   // ── 逐字打出一句，到指定的字觸發效果 ──
   fire(f, my) {
     if (f.kind === 'ambient') {
@@ -2220,6 +2587,7 @@ class Stage {
     else if (f.kind === 'once' && this.sound()) AU.once(f.id);
     else if (f.kind === 'sfx' && this.sound()) AU.sfx(f.id);
     else if (f.kind === 'obj') this.addObj(f, false);
+    else if (f.kind === 'break') this.breakObj(f.obj, false);
     else if (f.kind === 'bgm') {   // 讀到背景音樂開始的那一行：正常音量；這一行播完轉背景
       this.bgm = f.act === 'off' ? null : f.id; this.bgmIntro = !!this.bgm;
       if (this.sound()) AU.setBgm(this.bgm, 'intro', this.bgm ? 2.5 : 3);
@@ -2237,20 +2605,25 @@ class Stage {
   }
   async typeLine(el, text, fx, my, host, instant, em) {
     const spans = this.spans(el, text, instant);
+    const inHole = el === this.hflow;
+    if (inHole && spans[0]) { spans[0].dataset.p = '1'; this.holeLayout(instant); }   // 凹洞版面：這一段的字先排好位置，再一個一個打出來
     this.tint(spans, fx, em);
     if (instant) {
       for (const f of fx) {
         if (f.kind === 'ambient') { if (f.id === 'rain') this.setRain(f.act === 'off' ? 0 : 1, true); else this.ambSet(f); }
         if (f.kind === 'impact') spans.slice(f.at, f.at + (f.len || 1)).forEach(s => s.classList.add('hit'));
         if (f.kind === 'obj') this.addObj(f, true);
+        if (f.kind === 'break') this.breakObj(f.obj, true);
         if (f.kind === 'bgm') this.bgm = f.act === 'off' ? null : f.id;
       }
+      const bf = fx.find(f => f.kind === 'big');
+      if (bf) { this.breakCenter(true); if (this.mode === 'novel') this.enterHole(bf.opt || BIG_DEF, true); }
       return true;
     }
     const spoken = this.player ? speak(text) : Promise.resolve();
     const byAt = new Map();
     for (const f of fx) {
-      if (f.kind === 'big' || f.kind === 'scene' || f.kind === 'bed' || f.kind === 'pace') continue;
+      if (f.kind === 'big' || f.kind === 'scene' || f.kind === 'bed' || f.kind === 'pace' || f.kind === 'vortex') continue;
       const a = Math.max(0, Math.min(f.at || 0, spans.length - 1));
       if (!byAt.has(a)) byAt.set(a, []);
       byAt.get(a).push(f);
@@ -2273,11 +2646,18 @@ class Stage {
       }
       if (jumped) continue;
       spans[i].classList.add('show');
+      if (this.readFlash()) { spans[i].classList.add('flash1'); if (inHole) this.crumble(); }   // 讀字／朗讀：字亮一下；凹洞版面讀過的洞口字崩塌
       await this.sl(pace[i] ? pace[i].d : 60);
     }
-    if (fx.some(f => f.kind === 'big')) {
+    const bf = fx.find(f => f.kind === 'big');
+    if (bf) {
       await this.sl(250); if (my !== this.run) return false;
-      this.bigShatter(el); if (this.sound()) AU.big(); await this.sl(1900);
+      await this.bigScene(text, bf.opt || BIG_DEF, my); if (my !== this.run) return false;
+    }
+    const vf = fx.find(f => f.kind === 'vortex');
+    if (vf) {
+      await this.sl(300); if (my !== this.run) return false;
+      if (!await this.vortexRun(text, vf.opt || VORTEX_DEF, my)) return false;
     }
     await spoken;
     return my === this.run;
@@ -2299,6 +2679,7 @@ class Stage {
     return true;
   }
   async narr(p, fx, my, instant) {
+    if (this.hole) { this.flushRows(instant); return this.typeLine(this.hflow, p.text, fx, my, this.hflow, instant, p.em); }   // 大場面之後：旁白排進凹洞版面
     this.flushRows(instant);
     const e = this.addLog(e => { e.className = 'entry narr'; }, instant);
     return this.typeLine(e, p.text, fx, my, this.log, instant, p.em);
@@ -2338,7 +2719,7 @@ class Stage {
     return this.typeLine(this.dtext, p.text, fx, my, this.dbox, instant, p.em);
   }
   // ── 整章 ──
-  stopPlayback() { this.run++; this.skip = null; this.stopSteps(); if (this.player && 'speechSynthesis' in window) speechSynthesis.cancel(); }
+  stopPlayback() { this.run++; this.skip = null; this.stopSteps(); this.endFx(); if (this.player && 'speechSynthesis' in window) speechSynthesis.cancel(); }
   reset(mode, title) {
     this.stopPlayback();
     this.mode = mode; this.root.dataset.mode = mode; this.title = title || ''; this.sceneName = '';
@@ -2449,7 +2830,7 @@ function renderEdit() {
   $('btnAddChap').textContent = ui.mode === 'diary' ? '＋ 新增一篇日記' : '＋ 新增章節';
   $('hint').innerHTML = ui.mode === 'diary'
     ? '每一行會依序出現在「日記」對話框。<code>【場景：××】</code> 換背景（有「家、房、室、屋」等字會用室內），行首加 <code>【大場面】</code> 用全畫面震碎。用 <code>＊重點＊</code> 包起來的字會變色強調（也可以選取後按「＊ 標成重點」）。'
-    : '寫法：<code>名字：「台詞」</code> 是角色對話、<code>【場景：××】</code> 換場景、其他行是旁白、行首加 <code>【大場面】</code> 用全畫面震碎。<br>場景會依文字自動拼背景（例如「黃昏的教室」→ 室內・黃昏＋黑板、課桌椅、時鐘），後面句子提到的物件（電腦、床、樹……）會跳出來加上，有聲音的物件會連聲音一起加。<br>字大多維持白色：會跳出物件的字是淡綠、觸發聲音的字是淡藍、衝擊字是金色；用 <code>＊重點＊</code> 包起來（或選取後按「＊ 標成重點」）的字是橘色並彈一下。';
+    : '寫法：<code>名字：「台詞」</code> 是角色對話、<code>【場景：××】</code> 換場景、其他行是旁白、行首加 <code>【大場面】</code> 整句撲滿畫面後震碎（之後的旁白會鋪滿畫面、中間空一個洞，到換場景為止）、行首加 <code>【漩渦】</code> 讓這句話不停被捲進中心（一直重複的句子會自動用漩渦）。「撞穿鐵門」這種破壞字＋物件名會讓那個物件變成損毀的樣子。<br>場景會依文字自動拼背景（例如「黃昏的教室」→ 室內・黃昏＋黑板、課桌椅、時鐘），後面句子提到的物件（電腦、床、樹……）會跳出來加上，有聲音的物件會連聲音一起加。<br>字大多維持白色：會跳出物件的字是淡綠、觸發聲音的字是淡藍、衝擊字是金色；用 <code>＊重點＊</code> 包起來（或選取後按「＊ 標成重點」）的字是橘色並彈一下。';
   renderChapList();
   const ch = curCh();
   $('title').value = ch.title;
@@ -2572,7 +2953,8 @@ function renderQuickBar() {
   const bar = $('qbar'); if (!bar) return;
   const ch = curCh();
   let html = `<button type="button" data-q="scene" title="插入場景標記">＋場景</button>`
-    + `<button type="button" data-q="big" title="這一行切換【大場面】震碎效果">＋大場面</button>`
+    + `<button type="button" data-q="big" title="這一行切換【大場面】：整句撲滿畫面後震碎">＋大場面</button>`
+    + `<button type="button" data-q="vortex" title="這一行切換【漩渦】：同一句話不停被捲進中心（無盡的痛苦、無限的迴圈）">＋漩渦</button>`
     + `<button type="button" data-q="em" title="把選取的字包成 ＊重點＊（Ctrl+B）">＊重點＊</button>`;
   if (ui.mode === 'novel') {
     const names = [...new Set([...paras.filter(x => x.type === 'say').map(x => x.who), ...Object.keys(data.chars || {})])].slice(0, 6);
@@ -2605,11 +2987,13 @@ $('qbar').onclick = e => {
   if (act === 'scene') insertLine('【場景：】', 4);
   else if (act === 'say') insertLine('角色：「」', 0), ta.setSelectionRange(ta.selectionStart, ta.selectionStart + 2);
   else if (act === 'em') $('btnEm').click();
-  else if (act === 'big') {
-    const lineStart = v.lastIndexOf('\n', Math.max(0, a - 1)) + 1;
-    const has = v.slice(lineStart).startsWith('【大場面】');
-    const next = has ? v.slice(0, lineStart) + v.slice(lineStart + 5) : v.slice(0, lineStart) + '【大場面】' + v.slice(lineStart);
-    const shift = has ? -5 : 5;
+  else if (act === 'big' || act === 'vortex') {   // 這一行行首加上／拿掉【大場面】或【漩渦】
+    const tag = act === 'big' ? '【大場面】' : '【漩渦】', other = act === 'big' ? '【漩渦】' : '【大場面】';
+    let lineStart = v.lastIndexOf('\n', Math.max(0, a - 1)) + 1;
+    let at = lineStart; if (v.slice(at).startsWith(other)) at += other.length;
+    const has = v.slice(at).startsWith(tag);
+    const next = has ? v.slice(0, at) + v.slice(at + tag.length) : v.slice(0, at) + tag + v.slice(at);
+    const shift = has ? -tag.length : tag.length;
     applyTextChange(next, Math.max(lineStart, a + shift), Math.max(lineStart, b + shift));
   }
 };
@@ -2659,7 +3043,7 @@ function ovOf(p) { const ch = curCh(); return ch.fx[p.raw] || (ch.fx[p.raw] = { 
 function cleanOv(p) {
   const ch = curCh(), o = ch.fx[p.raw]; if (!o) return;
   if (o.swap && !Object.keys(o.swap).length) delete o.swap;
-  if (!(o.off || []).length && !(o.add || []).length && !o.base && !o.time && !o.swap && !o.tone && !o.speed) delete ch.fx[p.raw];
+  if (!(o.off || []).length && !(o.add || []).length && !o.base && !o.time && !o.swap && !o.tone && !o.speed && !o.bigo && !o.vortex) delete ch.fx[p.raw];
 }
 const fxAt = k => (effAll(curCh(), paras)[k] || []);
 function toggleFx(k, key) {
@@ -2687,7 +3071,7 @@ function showPop(anchor, items, onPick) {
 }
 function openSwap(anchor, k, key) {
   const p = paras[k]; if (!p) return; const f = fxAt(k).find(f => f.key === key); if (!f) return;
-  if (f.kind === 'scene' || f.kind === 'bed') { curK = k; markSel(); refreshPreview(); renderCur(); return; }
+  if (f.kind === 'scene' || f.kind === 'bed' || f.kind === 'vortex' || f.kind === 'break' || f.kind === 'big') { curK = k; markSel(); refreshPreview(); renderCur(); return; }   // 這幾種的設定在右欄
   const o = () => { const v = ovOf(p); v.off = v.off || []; v.add = v.add || []; return v; };
   const done = () => { cleanOv(p); save(); afterFxChange(); };
   if (f.kind === 'pace') {
@@ -2792,6 +3176,10 @@ function renderCur() {
       <div class="lbl" style="color:var(--dim)">場景裡要多放東西：在後面的句子提到它（例如「電腦」「床」「樹」），或在那一段按「＋音效／物件」。</div>`;
   } else {
     const base = fx.base;
+    const bigF = fx.find(f => f.kind === 'big' && !f.off), vtxF = fx.find(f => f.kind === 'vortex' && !f.off);
+    const sl = (grp, key, label, min, max, step, val, unit) => `<label><span>${label}</span><input type="range" data-grp="${grp}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${val}"><b>${val}${unit || ''}</b></label>`;
+    if (bigF) html += `<div class="fxset"><div class="lbl">大場面微調</div>${sl('bigo', 'shatter', '破碎度', 1, 5, 1, bigF.opt.shatter)}${ui.mode === 'novel' ? sl('bigo', 'hole', '空洞大小', 1, 5, 1, bigF.opt.hole) : ''}</div>`;
+    if (vtxF) html += `<div class="fxset"><div class="lbl">漩渦微調（播放時點一下＝下一句，漩渦結束）</div>${sl('vortex', 'speed', '旋轉速度', .3, 2.5, .1, vtxF.opt.speed, ' 倍')}${sl('vortex', 'arms', '旋臂數量', 2, 9, 1, vtxF.opt.arms)}${sl('vortex', 'dens', '字的密度', 1, 5, 1, vtxF.opt.dens)}</div>`;
     html += `<div class="lbl">加入物件（目前底圖：${BN[base]}）</div><div class="fx" style="margin:0 0 12px">` +
       OBJS.filter(o => o.base === base).map(o => `<span class="chip addfx" data-addk="obj:${o.id}">＋${o.name}</span>`).join('') + '</div>';
   }
@@ -2812,6 +3200,17 @@ function renderCur() {
   if ($('baseSel')) $('baseSel').onchange = e => setOv('base', e.target.value);
   if ($('timeSel')) $('timeSel').onchange = e => setOv('time', e.target.value);
   if ($('tryBeds')) $('tryBeds').onclick = () => { const bf = fx.find(f => f.kind === 'bed'); if (bf) tryBeds(bf.beds); };
+  box.querySelectorAll('.fxset input[type=range]').forEach(r => {   // 大場面／漩渦拉桿：拖的時候更新數字，放開才存檔
+    const unit = r.dataset.key === 'speed' ? ' 倍' : '';
+    r.oninput = () => { r.nextElementSibling.textContent = r.value + unit; };
+    r.onchange = () => {
+      const o = ovOf(p), grp = r.dataset.grp, def = grp === 'bigo' ? BIG_DEF : VORTEX_DEF;
+      const cur = Object.assign({}, def, o[grp]); cur[r.dataset.key] = +r.value;
+      for (const k in def) if (cur[k] === def[k]) delete cur[k];
+      if (Object.keys(cur).length) o[grp] = cur; else delete o[grp];
+      cleanOv(p); save(); refreshPreview();
+    };
+  });
 }
 $('curBox').onclick = e => {
   const x = e.target.closest('.x'); if (x) return toggleFx(+x.dataset.k, x.dataset.key);
@@ -2847,7 +3246,7 @@ function tryBeds(types, ms) {
 let playerOpen = false;
 function openPlayer(fromCur) {
   if (!player) player = new Stage($('playHost'), true);
-  playerOpen = true; sfxOn = false; ttsOn = false; syncPBtns();
+  playerOpen = true; sfxOn = false; ttsOn = false; readOn = false; syncPBtns();
   $('player').classList.add('on');
   startPlay(fromCur ? Math.max(0, curK) : 0);
 }
@@ -2855,14 +3254,16 @@ function startPlay(from) { const ch = curCh(); paras = parse(ch.text, ui.mode); 
 function closePlayer() {
   if (!player) return;
   player.stopPlayback(); player.setRain(0); AU.stopLoops(); AU.stop(); AU.setEcho(false);   // 關掉播放畫面：音效庫試聽不要帶回音
-  sfxOn = false; ttsOn = false; playerOpen = false; syncPBtns();
+  sfxOn = false; ttsOn = false; readOn = false; playerOpen = false; syncPBtns();
   if ('speechSynthesis' in window) speechSynthesis.cancel();
   $('player').classList.remove('on');
 }
 function syncPBtns() {
   $('pSfx').setAttribute('aria-pressed', sfxOn); $('pSfx').textContent = '音效：' + (sfxOn ? '開' : '關');
   $('pTts').setAttribute('aria-pressed', ttsOn); $('pTts').textContent = '朗讀語音：' + (ttsOn ? '開' : '關');
+  $('pRead').setAttribute('aria-pressed', readOn || ttsOn); $('pRead').textContent = '讀字：' + (readOn || ttsOn ? '開' : '關'); $('pRead').disabled = ttsOn;   // 朗讀本身就含閃字
 }
+$('pRead').onclick = () => { readOn = !readOn; syncPBtns(); };
 $('btnPlay').onclick = () => openPlayer(false);
 $('pFromStart').onclick = () => startPlay(0);
 $('pFromCur').onclick = () => startPlay(Math.max(0, curK));
