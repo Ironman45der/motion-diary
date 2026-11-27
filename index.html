@@ -3,7 +3,7 @@
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<title>動態日記</title>
+<title>動態日記（GitHub 版）</title>
 <style>
   :root {
     --bg: #0b0e16; --panel: #121725; --panel2: #171d2d; --line: #283149; --ink: #eef0f4; --dim: #8e98ab;
@@ -65,6 +65,10 @@
   .para .pact button.pdel:hover { border-color: rgba(255,130,130,.55); color: #ff9d9d; }
   .tabs { display: flex; gap: 6px; padding: 10px 16px; border-bottom: 1px solid var(--line); background: #0e121c; flex-wrap: wrap; align-items: center; position: sticky; top: env(safe-area-inset-top, 0px); z-index: 5; }
   .tabs .logo { font-family: "Noto Serif TC", serif; letter-spacing: .25em; color: var(--gold2); margin-right: 14px; }
+  .tabs .envtag { font-size: 11px; padding: 1px 8px; border-radius: 99px; border: 1px solid var(--line); color: var(--dim); margin: 0 10px 0 -6px; white-space: nowrap; }
+  .tabs .envtag:empty { display: none; }
+  .tabs .envtag.gh { color: #9fe0a8; border-color: rgba(159,224,168,.45); }
+  .tabs .envtag.cl { color: #f5b48a; border-color: rgba(245,180,138,.45); }
   .tabs .t { background: transparent; border-color: transparent; color: var(--dim); }
   .tabs .t.on { color: var(--gold2); border-color: var(--gold); }
   .tabs .sp { flex: 1; }
@@ -433,7 +437,7 @@
 </svg>
 
 <header class="tabs">
-  <span class="logo">動態日記</span>
+  <span class="logo">動態日記</span><span class="envtag" id="envTag"></span>
   <button class="t on" data-v="home">首頁</button>
   <button class="t" data-v="edit">編輯</button>
   <button class="t" data-v="lib">音效庫</button>
@@ -3471,6 +3475,8 @@ async function ghReq(path, opts = {}) {
   try {
     res = await fetch(url, Object.assign({ headers }, opts));
   } catch (e) {
+    // claude.ai 網路版（Artifact）的安全規則擋掉所有連到外部網站的連線，雲端同步在那裡一定失敗
+    if (window.claude || /claude\.ai|claudeusercontent/.test(location.hostname)) throw new Error('你現在開的是 claude.ai 網路版，它不允許連到外部網站，所以不能雲端同步。\n要同步請改開 GitHub 網站：https://ironman45der.github.io/motion-diary/');
     throw new Error('無法連線至 GitHub API（請確認網路正常，或改在 Edge／Chrome 一般視窗開啟網頁）');
   }
   if (res.status === 404) return { _status: 404 };
@@ -3506,11 +3512,17 @@ function extFromMime(mime) {
   return '.webp';
 }
 async function syncPush({ silent = false, force = false } = {}) {
-  if (syncBusy) return false;
+  if (syncBusy) { if (silent) { clearTimeout(syncAutoTimer); syncAutoTimer = setTimeout(() => syncPush({ silent: true }), 4000); } return false; }   // 正在上傳：等一下再傳，不可把這次的修改丟掉
   if (!syncCfg.token) { if (!silent) openSyncModal(); return false; }
   syncBusy = true; setSyncBadge('', '☁ 同步中…');
   try {
     const remote = await ghReadFile('data/stories.json');
+    // 2026-11-28 修正：這台裝置從來沒跟雲端同步過（新裝置、剛填金鑰），雲端卻已經有資料 → 不可直接蓋掉，要先問
+    if (remote && !syncCfg.lastSha && !force) {
+      if (silent) { setSyncBadge('warn', '☁ 請先從雲端載入'); return false; }
+      const ok = await askBox('雲端倉庫已經有資料，但這台裝置還沒從雲端載入過。\n如果直接儲存，雲端的日記和小說會被這台裝置的內容蓋掉。\n（建議先按「取消」，改點「從雲端載入」。）', '覆蓋雲端', '取消');
+      if (!ok) { setSyncBadge('warn', '☁ 請先從雲端載入'); return false; }
+    }
     if (remote && syncCfg.lastSha && remote.sha !== syncCfg.lastSha && !force) {
       if (silent) { setSyncBadge('warn', '☁ 雲端有更新'); return false; }
       const ok = await askBox('雲端倉庫有較新的變更（可能來自另一台裝置）。\n要用目前的內容覆蓋雲端嗎？\n（建議先按「取消」，改點「從雲端載入」確認。）', '覆蓋雲端', '取消');
@@ -3542,6 +3554,7 @@ async function syncPush({ silent = false, force = false } = {}) {
       chars: data.chars,
       seen: data.seen
     };
+    const sentFP = syncFingerprint();   // 這次真正送出去的內容；上傳途中又改的，不可算成已同步
     const res = await ghWriteFile(
       'data/stories.json',
       utf8ToB64(JSON.stringify(payload, null, 2)),
@@ -3550,11 +3563,13 @@ async function syncPush({ silent = false, force = false } = {}) {
     );
     syncCfg.lastSha = (res && res.content && res.content.sha) || '';
     syncCfg.lastSyncAt = payload.updatedAt;
-    syncCfg.dirty = false;
-    lastSyncFP = syncFingerprint();
+    const changedMeanwhile = syncFingerprint() !== sentFP;
+    syncCfg.dirty = changedMeanwhile;
+    lastSyncFP = sentFP;
     saveSyncCfg();
     save(true, { fromSync: true });
-    setSyncBadge('ok');
+    if (changedMeanwhile) { setSyncBadge('warn', '☁ 待同步'); clearTimeout(syncAutoTimer); if (syncCfg.auto) syncAutoTimer = setTimeout(() => syncPush({ silent: true }), 4000); }
+    else setSyncBadge('ok');
     if (!silent) tell(`已同步到雲端（${data.diary.length} 篇日記、${data.novel.length} 章小說${uploadedAvatars ? `、新上傳 ${uploadedAvatars} 張角色頭像` : ''}）。`);
     return true;
   } catch (err) {
@@ -3636,7 +3651,7 @@ function onLocalDataSaved() {
   if (syncCfg.auto) syncAutoTimer = setTimeout(() => syncPush({ silent: true }), 4000);
 }
 async function syncCheckOnBoot() {
-  if (!syncCfg.token || !syncCfg.repo || location.hash) return;
+  if (!syncCfg.token || !syncCfg.repo || location.hash || window.claude || /claude\.ai|claudeusercontent/.test(location.hostname)) return;   // claude.ai 版連不到 GitHub
   try {
     const remote = await ghReadFile('data/stories.json');
     if (!remote) { setSyncBadge('warn', '☁ 待首次上傳'); return; }
@@ -3693,7 +3708,15 @@ function openSyncModal() {
   m.appendChild(box); document.body.appendChild(m); document.addEventListener('keydown', key, true);
   (syncCfg.token ? box.querySelector('#syPush') : box.querySelector('#syTok')).focus();
 }
-$('btnSync').onclick = openSyncModal;
+// 兩個網站同名，標出現在開的是哪一個（2026-11-28 使用者要求區分）；claude.ai 版不能連外部網站，不開同步設定
+const ENV = (window.claude || /claude\.ai|claudeusercontent/.test(location.hostname)) ? 'cl' : /github\.io$/.test(location.hostname) ? 'gh' : location.protocol === 'file:' ? 'file' : 'dev';
+const ENVN = { cl: 'claude.ai 版・不能雲端同步', gh: 'GitHub 版・可雲端同步', file: '電腦本機版', dev: '測試版' }[ENV];
+$('envTag').textContent = ENVN; $('envTag').className = 'envtag ' + ENV;
+document.title = '動態日記（' + ENVN.split('・')[0] + '）';
+$('btnSync').onclick = () => {
+  if (ENV === 'cl') return tell('這是 claude.ai 版，它不允許連到外部網站，所以不能雲端同步。\n要同步請改開 GitHub 版：https://ironman45der.github.io/motion-diary/\n（兩邊的資料是分開存的；要把這裡的內容搬過去，先按「匯出備份」，再到 GitHub 版按「匯入備份」。）');
+  openSyncModal();
+};
 setSyncBadge();
 
 if ('speechSynthesis' in window) speechSynthesis.getVoices();
