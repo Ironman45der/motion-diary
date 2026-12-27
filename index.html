@@ -487,6 +487,99 @@
   html[data-theme] .chap .cact button:not(.x), html[data-theme] .para .pact button { padding: 1px 6px !important; font-size: 11px; letter-spacing: 0; box-shadow: none !important; border-radius: 4px !important; background: transparent !important; border: 1px solid transparent !important; color: var(--dim) !important; }
   html[data-theme] .chap .cact button:hover, html[data-theme] .para .pact button:hover { border-color: var(--line) !important; color: var(--ink) !important; }
 
+  /* ════════════ 編輯畫面 A 版（2026-12-28）：左邊寫字、右邊效果標籤，同一篇文字只出現一次 ════════════ */
+  .edit { height: calc(100vh - var(--tabh, 52px)); min-height: 0; grid-template-columns: 210px minmax(0, 1fr) 350px; }
+  .edit > .side, .edit > .right { overflow: auto; }
+  .edit > .main { display: flex; flex-direction: column; min-height: 0; padding: 12px 18px 0; }
+  html[data-theme] .edit .chead { flex-direction: row; text-align: left; gap: 10px; padding: 9px 14px; margin-bottom: 12px; flex: 0 0 auto; z-index: 20; }
+  html[data-theme] .edit .chead input#title { text-align: left; font-size: 21px; letter-spacing: .12em; padding: 0; }
+  html[data-theme] .edit .chead .cmeta { justify-content: flex-start; margin-top: 1px; flex-wrap: wrap; gap: 2px 12px; }
+  html[data-theme] .edit .chead .cnum { display: inline; font-size: 11.5px; letter-spacing: .15em; text-indent: 0; }
+  html[data-theme=game] .edit .chead .cbig { font-size: 38px; }
+  .edit .chead button { white-space: nowrap; }
+  .pad { flex: 1; min-height: 0; overflow: hidden auto; position: relative; border: 1px solid var(--line); border-radius: 3px; background: rgba(10,12,18,.6); scrollbar-gutter: stable; }
+  .pad:focus-within { border-color: var(--gold); }
+  html[data-theme=game] .pad { border-radius: 12px; }
+  .sheet { position: relative; min-height: 100%; --gw: 246px; --nw: 38px; cursor: text; }
+  html[data-theme] .sheet #text, .sheet .mirror { display: block; box-sizing: border-box; width: calc(100% - var(--gw) - var(--nw)); margin: 0 0 0 var(--nw); padding: 12px 12px 40px; border: 0; border-radius: 0; background: transparent; box-shadow: none;
+    font: 17px/34px "Noto Serif TC", "PMingLiU", serif; letter-spacing: 0; white-space: pre-wrap; overflow-wrap: break-word; word-break: normal; tab-size: 4; }
+  html[data-theme] .sheet #text { position: relative; z-index: 1; height: auto; min-height: 0; resize: none; overflow: hidden; outline: none; color: #f1efe8; }
+  .sheet .mirror { position: absolute; left: 0; top: 0; visibility: hidden; pointer-events: none; }
+  .sheet .band { position: absolute; left: 0; right: 0; pointer-events: none; border-left: 3px solid var(--gold); background: linear-gradient(90deg, rgba(217,180,90,.14), rgba(217,180,90,.04)); }
+  html[data-theme=game] .sheet .band { background: linear-gradient(90deg, rgba(90,130,255,.2), rgba(90,130,255,.05)); }
+  .sheet .ln { position: absolute; left: 3px; width: calc(var(--nw) - 6px); height: 34px; display: flex; align-items: center; justify-content: flex-end; font-size: 11px; color: #66708a; z-index: 2; cursor: default; }
+  html[data-theme] .sheet .ln button { display: none; padding: 0 !important; width: 26px; height: 24px; font-size: 11px; line-height: 1; letter-spacing: 0; }
+  .sheet .ln:hover .n, .sheet .ln.on .n { display: none; }
+  html[data-theme] .sheet .ln:hover button, html[data-theme] .sheet .ln.on button { display: block; }
+  .sheet .gut { position: absolute; right: 6px; width: calc(var(--gw) - 14px); height: 34px; display: flex; align-items: center; gap: 5px; z-index: 2; cursor: default; }
+  .sheet .gut.on { height: auto; min-height: 34px; flex-wrap: wrap; align-content: center; padding: 5px 4px; z-index: 3; }
+  .sheet .gut.on.many { background: #161923; border-radius: 4px; box-shadow: 0 6px 16px rgba(0,0,0,.45); }
+  .sheet .gut .chip { max-width: 118px; background: #10141f; cursor: pointer; }
+  .sheet .gut.on .chip { max-width: 100%; }
+  .sheet .gut .lb { overflow: hidden; text-overflow: ellipsis; }
+  .sheet .gut .addfx { opacity: 0; border-style: dashed; }
+  .sheet .gut:hover .addfx, .sheet .gut.on .addfx { opacity: 1; }
+  .sheet .gut .more { font-size: 11.5px; color: var(--dim); cursor: pointer; }
+  @media (min-width: 1181px) and (hover: hover) { .edit .chap:not(:hover):not(:focus-within) .cact { display: none; } }   /* 滑過才出現，章節名才放得下 */
+  .efoot { display: flex; gap: 8px 14px; align-items: center; flex-wrap: wrap; padding: 8px 2px; color: var(--dim); font-size: 12px; flex: 0 0 auto; }
+  .efoot .sp { flex: 1; }
+  .efoot kbd, .helpbox kbd { background: #1a2131; border: 1px solid var(--line); border-radius: 4px; padding: 0 6px; color: #e7d6a8; font: inherit; }
+  .helpwrap { position: relative; }
+  .helpbox { position: absolute; right: 0; top: calc(100% + 10px); width: min(400px, 86vw); max-height: 70vh; overflow: auto; z-index: 45; display: none; white-space: normal; background: #141826; border: 1px solid var(--gold); border-radius: 6px; padding: 14px 16px; font-size: 13px; line-height: 1.9; box-shadow: 0 14px 40px rgba(0,0,0,.6); }
+  .helpbox.on { display: block; }
+  .helpbox .hint { margin: 0; font-size: 13px; color: var(--ink); }
+  .helpbox dl { margin: 0; display: grid; grid-template-columns: auto 1fr; gap: 6px 12px; align-items: baseline; } .helpbox dd { margin: 0; }
+  .helpbox .legendfx { margin-top: 10px; padding-top: 10px; border-top: 1px solid var(--line); }
+  .erow { display: flex; align-items: center; gap: 8px; padding: 6px 0; border-bottom: 1px solid rgba(255,255,255,.06); }
+  .erow .chip { white-space: normal; min-width: 0; } .erow .g { flex: 1; } .erow button { white-space: nowrap; flex: 0 0 auto; }
+  .edit .right select { min-width: 0; }
+  .eact { display: flex; flex-wrap: wrap; gap: 6px; margin: 12px 0; }
+  .seltip { position: fixed; z-index: 28; display: none; gap: 4px; padding: 5px; background: #141826; border: 1px solid var(--gold); border-radius: 6px; box-shadow: 0 8px 24px rgba(0,0,0,.5); }
+  .seltip.on { display: flex; }
+  html[data-theme] .seltip button { padding: 3px 10px !important; font-size: 13px; white-space: nowrap; }
+  /* 選單：可搜尋、可用方向鍵 */
+  .pop { width: 320px; max-width: calc(100vw - 16px); max-height: 360px; padding: 0; overflow: hidden; z-index: 60; box-sizing: border-box; }
+  .pop.on { display: flex; flex-direction: column; }
+  .pop input { margin: 8px 8px 4px; padding: 7px 10px; font-size: 14px; width: auto; flex: 0 0 auto; }
+  .pop .plist, html[data-theme] .pop .plist:hover { padding: 4px 6px 8px; overflow: auto; cursor: default; background: none; color: inherit; border-radius: 0; }
+  .pop .plist .it { display: flex; align-items: center; gap: 8px; }
+  .pop .plist .it span { flex: 1; } .pop .plist .it small { color: var(--dim); }
+  .pop .plist .it.hot { background: rgba(217,180,90,.2); color: var(--gold2); }
+  html[data-theme=game] .pop .plist .it.hot { background: rgba(90,130,255,.3); color: #fff; }
+  html[data-theme] .pop .plist .it button { padding: 1px 8px !important; font-size: 11.5px; letter-spacing: 0; flex: 0 0 auto; }
+  @media (max-width: 1180px) {
+    .edit { grid-template-columns: minmax(0, 1fr) 280px; grid-template-rows: auto minmax(0, 1fr); }
+    .edit > .side { grid-column: 1 / -1; display: flex; align-items: center; gap: 8px; border-right: 0; border-bottom: 1px solid var(--line); padding: 6px 12px; overflow: hidden; }
+    .edit > .side h3 { display: none; }
+    .edit > .side .switch { margin: 0; flex: 0 0 120px; }
+    .edit > .side #chapList { display: flex; gap: 4px; overflow-x: auto; flex: 1; min-width: 0; }
+    .edit > .side .chap { flex: 0 0 auto; max-width: 260px; padding: 6px 10px; }
+    .edit > .side .chap:not(.on) .cact, .edit > .side .chap .drag { display: none; }
+    .edit > .side .add { width: auto; margin: 0; white-space: nowrap; flex: 0 0 auto; }
+    .edit > .right { grid-column: auto; border-top: 0; border-left: 1px solid var(--line); }
+    .sheet { --gw: 216px; }
+    .sheet .gut .chip { max-width: 104px; }
+    .edit .chead .cnum, .efoot .kb2 { display: none !important; }
+  }
+  @media (max-width: 720px) {
+    .edit { height: auto; grid-template-columns: minmax(0, 1fr); grid-template-rows: none; }
+    .edit > .side { flex-wrap: wrap; }
+    .edit > .side #chapList { flex-basis: 100%; order: 3; }
+    .edit > .main { padding: 10px 10px 0; }
+    html[data-theme] .edit .chead { flex-wrap: wrap; }
+    .edit .chead .cmain { flex: 1 0 100%; }
+    html[data-theme=game] .edit .chead .cbig { display: none; }
+    .helpwrap { margin-left: auto; }
+    .pad { flex: none; height: 62vh; }
+    .sheet { --gw: 96px; --nw: 32px; }
+    html[data-theme] .sheet #text, .sheet .mirror { padding-left: 6px; padding-right: 6px; }
+    .sheet .gut .chip { max-width: 64px; padding: 2px 7px; } .sheet .gut:not(.on) .x { display: none; }
+    .sheet .gut.on { max-height: none; }
+    .sheet .gut:not(.on) { flex-wrap: nowrap; overflow: hidden; }
+    .edit > .right { border-left: 0; border-top: 1px solid var(--line); overflow: visible; }
+    .efoot .kb { display: none; }
+  }
+
   /* 播放開頭的章節標題卡：兩種風格各自的樣子 */
   .stage .tcard .tc { text-align: center; }
   .stage .tcard .tc-num { font-size: 1.5cqw; letter-spacing: .8em; text-indent: .8em; color: #c9a85a; }
@@ -614,33 +707,40 @@
       <button class="add" id="btnAddChap">＋ 新增</button>
     </aside>
     <main class="main">
-      <!-- 章節標題：書卷風＝置中扉頁、遊戲風＝大號數字章節卡 -->
+      <!-- 章節標題＋播放：一列放完，打字區才夠高 -->
       <div class="chead">
         <div class="cbig" id="chBig" aria-hidden="true"></div>
         <div class="cmain">
-          <div class="cnum" id="chNum"></div>
           <input id="title" placeholder="標題" aria-label="標題">
-          <div class="corn" aria-hidden="true">✦</div>
-          <div class="cmeta"><span id="chInfo"></span><span class="saved" id="saved"></span></div>
+          <div class="cmeta"><span class="cnum" id="chNum"></span><span id="chInfo"></span><span class="saved" id="saved"></span></div>
         </div>
+        <button id="btnSnd" aria-pressed="false" title="播放時要不要有聲音（會記住）">聲音：關</button>
+        <button id="btnPlay">▶ 從頭</button>
+        <button class="gold" id="btnPlayHere" title="從游標所在的段落開始播放（Ctrl＋Enter）">▶ 從這段播放</button>
+        <span class="helpwrap"><button id="btnHelp" aria-label="寫法說明" aria-expanded="false">？</button>
+          <div class="helpbox" id="helpBox">
+            <div class="hint" id="hint"></div>
+            <div class="legendfx">
+              <span><span class="chip rain auto">虛線</span> 程式自動判斷</span>
+              <span><span class="chip file">實線</span> 你自己加的</span>
+              <span>× 取消、↺ 恢復</span>
+            </div>
+          </div></span>
       </div>
-      <div class="head">
-        <button class="gold" id="btnPlay">▶ 播放</button>
-        <button id="btnEm" title="先在打字區選取幾個字，再按這個；會在前後加上 ＊（再按一次取消）">＊ 標成重點</button>
+      <!-- 左邊只放可以打的字，右邊只放可以選的效果 -->
+      <div class="pad" id="pad"><div class="sheet" id="sheet">
+        <div class="band" id="band"></div>
+        <div class="mirror" id="mirror" aria-hidden="true"></div>
+        <div id="paraList"></div>
+        <textarea id="text" spellcheck="false" aria-label="內文" placeholder="在這裡打字或貼上整篇文字……"></textarea>
+      </div></div>
+      <div class="efoot">
+        <button class="small" id="btnIns">＋ 插入</button>
+        <button class="small" id="btnUndo" title="Ctrl＋Z">↶ 復原</button>
+        <span class="kb"><kbd>／</kbd> 插入場景、特效、角色</span><span class="kb kb2">選字 → 標重點</span><span class="kb"><kbd>Ctrl</kbd>＋<kbd>Enter</kbd> 從這段播放</span>
         <span class="sp"></span>
-        <button class="danger" id="btnDelChap">刪除</button>
+        <button class="small danger" id="btnDelChap">刪除這一篇</button>
       </div>
-      <div class="hint" id="hint"></div>
-      <div class="qbar" id="qbar"></div>
-      <textarea id="text" spellcheck="false" placeholder="在這裡打字或貼上整篇文字……"></textarea>
-      <div class="sub2">段落與效果
-        <span class="legendfx">
-          <span><span class="chip rain auto">虛線</span> 程式自動判斷</span>
-          <span><span class="chip file">實線</span> 你自己加的</span>
-          <span>× 取消、↺ 恢復、＋音效 從音效庫挑</span>
-        </span>
-      </div>
-      <div id="paraList"></div>
     </main>
     <aside class="right">
       <h3 id="curHead">即時預覽</h3>
@@ -693,11 +793,12 @@
       <label class="rate" title="打字、停頓、動畫、音效都會跟著變快或變慢">速度
         <select id="pRate"><option value="0.5">0.5×</option><option value="0.75">0.75×</option><option value="1" selected>1×</option><option value="1.25">1.25×</option><option value="1.5">1.5×</option><option value="2">2×</option></select></label>
       <button id="pClose">✕ 關閉（Esc）</button>
-      <span class="note">聲音預設關閉。點畫面跳到下一句。</span>
+      <span class="note">點畫面跳到下一句。</span>
     </div>
   </div>
 </div>
 <div class="pop" id="pop"></div>
+<div class="seltip" id="selTip"><button type="button" data-st="em">＊重點</button><button type="button" data-st="big">大場面</button><button type="button" data-st="vortex">漩渦</button><button type="button" data-st="fx">＋效果</button></div>
 
 <script>
 (() => {
@@ -2940,6 +3041,7 @@ class Stage {
     q('.tc-big').textContent = n ? String(n).padStart(2, '0') : '';
     this.tcard.animate([{ opacity: 0 }, { opacity: 1 }], { duration: 500, fill: 'forwards' });
     await this.wait(1600, my);
+    if (my !== this.run) return;   // 已經改從別段播放：舊的標題卡不可再跳出來
     this.tcard.animate([{ opacity: 1 }, { opacity: 0 }], { duration: 700, fill: 'forwards' });
     await this.sl(400);
   }
@@ -3022,15 +3124,20 @@ function renderEdit() {
   document.querySelectorAll('#modeSwitch span').forEach(s => s.classList.toggle('on', s.dataset.mode === ui.mode));
   $('chapHead').textContent = ui.mode === 'diary' ? '日記' : '章節';
   $('btnAddChap').textContent = ui.mode === 'diary' ? '＋ 新增一篇日記' : '＋ 新增章節';
-  $('hint').innerHTML = ui.mode === 'diary'
-    ? '每一行會依序出現在「日記」對話框。<code>【場景：××】</code> 換背景（有「家、房、室、屋」等字會用室內），行首加 <code>【大場面】</code> 用全畫面震碎。用 <code>＊重點＊</code> 包起來的字會變色強調（也可以選取後按「＊ 標成重點」）。'
-    : '寫法：<code>名字：「台詞」</code> 是角色對話、<code>【場景：××】</code> 換場景、其他行是旁白、行首加 <code>【大場面】</code> 整句撲滿畫面後震碎（之後的旁白會鋪滿畫面、中間空一個洞，到換場景為止）、行首加 <code>【漩渦】</code> 讓這句話不停被捲進中心（一直重複的句子會自動用漩渦）。「撞穿鐵門」這種破壞字＋物件名會讓那個物件變成損毀的樣子。<br>場景會依文字自動拼背景（例如「黃昏的教室」→ 室內・黃昏＋黑板、課桌椅、時鐘），後面句子提到的物件（電腦、床、樹……）會跳出來加上，有聲音的物件會連聲音一起加。<br>字大多維持白色：會跳出物件的字是淡綠、觸發聲音的字是淡藍、衝擊字是金色；用 <code>＊重點＊</code> 包起來（或選取後按「＊ 標成重點」）的字是橘色並彈一下。';
+  $('hint').innerHTML = `<dl>${[
+    ui.mode === 'novel' ? ['阿明：「台詞」', '角色說話；其他行是旁白'] : ['一行', '日記對話框裡的一句'],
+    ['【場景：雨夜巷子】', '換背景，會依文字自動拼場景和物件'],
+    ['【大場面】整句', '撲滿畫面再震碎'],
+    ['【漩渦】整句', '句子不停被捲進中心；重複的句子會自動用'],
+    ['＊重點＊', '變橘色並彈一下（選字後按 Ctrl＋B）'],
+  ].map(([a, b]) => `<dt><kbd>${a}</kbd></dt><dd>${b}</dd>`).join('')}</dl><p style="margin:10px 0 0">不用背，按「／」都找得到。「一拳」「雨」「撞穿鐵門」這類字會自動加上效果。</p>`;
+  const ch = curCh();   // 先決定目前是哪一章，列表才標得出來
   renderChapList();
-  const ch = curCh();
   $('title').value = ch.title;
   renderChapHead();
-  if ($('text').value !== ch.text) $('text').value = ch.text;
-  refresh();
+  if ($('text').value !== ch.text) { $('text').value = ch.text; $('text').setSelectionRange(0, 0); $('pad').scrollTop = 0; }   // 換章節：從第一段開始
+  $('btnDelChap').textContent = ui.mode === 'diary' ? '刪除這一篇' : '刪除這一章';
+  hideTip(); refresh();
 }
 function renderChapList() {
   const box = $('chapList'); box.innerHTML = '';
@@ -3091,18 +3198,41 @@ function renderChapHead() {
 }
 
 let refreshTimer = 0;
-$('text').addEventListener('input', () => { curCh().text = $('text').value; save(); clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { refresh(); renderChapList(); }, 150); });
-['keyup', 'click', 'select'].forEach(ev => $('text').addEventListener(ev, () => { const k = cursorPara(); if (k !== curK) { curK = k; markSel(); refreshPreview(); renderCur(); } }));
+let quiet = false;   // 程式自己改字時，不要跳出「／」選單
+function afterTyping() { curCh().text = $('text').value; save(); layoutSheet(); clearTimeout(refreshTimer); refreshTimer = setTimeout(() => { refresh(); renderChapList(); }, 150); }
+$('text').addEventListener('input', e => { hideTip(); afterTyping(); if (!quiet && !e.isComposing) maybeSlash(e.data); });
+$('text').addEventListener('compositionend', e => setTimeout(() => maybeSlash(e.data), 0));   // 注音輸入法打全形「／」
+['keyup', 'click', 'select'].forEach(ev => $('text').addEventListener(ev, () => { const k = cursorPara(); if (k !== curK) { curK = k; markSel(); refreshPreview(); renderCur(); } showTip(); }));
 
 function cursorPara() {
   const ta = $('text'), line = ta.value.slice(0, ta.selectionStart).split('\n').length - 1;
   let k = -1; paras.forEach((p, i) => { if (p.line <= line) k = i; });
   return k;
 }
+// 改字後，這一行原本加的效果跟著走（效果是用整行文字當鑰匙存的）。刪掉的行先留著，復原或貼回來時效果也會回來
+let lastRaws = { id: null, raws: [] };
+const fxStash = new Map();
+function likeLine(a, b) {   // 頭尾相同的字夠多，才算同一行改過
+  const n = Math.min(a.length, b.length); let i = 0, j = 0;
+  while (i < n && a[i] === b[i]) i++;
+  while (j < n - i && a[a.length - 1 - j] === b[b.length - 1 - j]) j++;
+  return i + j >= Math.max(1, n * 0.5);
+}
+function carryFx(ch, now) {
+  const old = lastRaws.id === ch.id ? lastRaws.raws : [], has = new Set(now), had = new Set(old);
+  let a = 0, b = 0;
+  while (a < old.length && a < now.length && old[a] === now[a]) a++;
+  while (b < old.length - a && b < now.length - a && old[old.length - 1 - b] === now[now.length - 1 - b]) b++;
+  const mo = old.slice(a, old.length - b), mn = now.slice(a, now.length - b);
+  mo.forEach((r, i) => { const t = mn[i]; if (t != null && ch.fx[r] && !has.has(r) && !had.has(t) && !ch.fx[t] && likeLine(r, t)) { ch.fx[t] = ch.fx[r]; delete ch.fx[r]; } });
+  if (old.length) for (const r of has) { const key = ch.id + '\n' + r; if (!had.has(r) && !ch.fx[r] && fxStash.has(key)) ch.fx[r] = JSON.parse(fxStash.get(key)); }
+  Object.keys(ch.fx).forEach(k => { if (!has.has(k)) { fxStash.set(ch.id + '\n' + k, JSON.stringify(ch.fx[k])); delete ch.fx[k]; } });
+  lastRaws = { id: ch.id, raws: now };
+}
 function refresh() {
   const ch = curCh(); paras = parse(ch.text, ui.mode);
   // 清掉已經不存在的段落設定
-  const keep = new Set(paras.map(p => p.raw)); Object.keys(ch.fx).forEach(k => { if (!keep.has(k)) delete ch.fx[k]; });
+  carryFx(ch, paras.map(p => p.raw));
   curK = cursorPara(); if (curK < 0 && paras.length && document.activeElement !== $('text')) curK = paras.length - 1;
   renderParas(); refreshPreview(); renderCur(); renderChapHead();
 }
@@ -3111,98 +3241,141 @@ function chipHtml(f, p, k) {
   const tip = f.kind === 'pace' ? '點一下換語氣，滑鼠滾輪調快慢（往上快、往下慢）' : f.kind === 'scene' || f.kind === 'bed' ? '在右欄改底圖／時間' : '點一下換成別的效果（不會改到原文）';
   return `<span class="chip ${cls}${f.auto ? ' auto' : ''}${f.off ? ' off' : ''}" data-k="${k}" data-key="${esc(f.key)}"><span class="lb" title="${tip}">${esc(label)}</span><span class="x" data-k="${k}" data-key="${esc(f.key)}" title="${f.off ? '恢復' : '取消'}">${f.off ? '↺' : '×'}</span></span>`;
 }
-function emHtml(p) {   // 段落列表裡把重點字標出來
-  let h = '', at = 0;
-  for (const [a, n] of p.em || []) { h += esc(p.text.slice(at, a)) + '<span class="em">' + esc(p.text.substr(a, n)) + '</span>'; at = a + n; }
-  return h + esc(p.text.slice(at));
-}
-function paraTxt(p) {
-  if (p.type === 'scene') return esc(p.raw);
-  const big = p.big ? '<span class="chip big" style="margin-right:6px">大場面</span>' : '';
-  if (p.type === 'say') { const c = COLORS[[...new Set(paras.filter(x => x.type === 'say').map(x => x.who))].indexOf(p.who) % COLORS.length]; return `${big}<span class="who" style="color:${c};border-color:${c}">${esc(p.who)}</span>${emHtml(p)}`; }
-  return big + emHtml(p);
-}
 // 「標成重點」：在選取的字前後加 ＊，已經有就拿掉；該行原本的效果設定跟著搬過去
-$('btnEm').onclick = () => {
+function markEm() {
   const ta = $('text'), v = ta.value; let s = ta.selectionStart, e = ta.selectionEnd;
-  if (s === e) { tell('先在打字區選取要強調的字，再按「標成重點」。'); return; }
-  const ls = v.lastIndexOf('\n', s - 1) + 1, le = v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s);
+  if (s === e) { tell('先在打字區選取要強調的字，再按 Ctrl＋B。'); return; }
+  const le = v.indexOf('\n', s) < 0 ? v.length : v.indexOf('\n', s);
   if (e > le) { tell('重點只能在同一行裡選。'); return; }
-  const oldRaw = v.slice(ls, le).trim();
   let nv;
   if (/[*＊]/.test(v[s - 1] || '') && /[*＊]/.test(v[e] || '')) { nv = v.slice(0, s - 1) + v.slice(s, e) + v.slice(e + 1); s--; e--; }
   else { const sel = v.slice(s, e).replace(/[*＊]/g, ''); nv = v.slice(0, s) + '＊' + sel + '＊' + v.slice(e); s++; e = s + sel.length; }
-  const ch = curCh(), nle = nv.indexOf('\n', ls) < 0 ? nv.length : nv.indexOf('\n', ls), newRaw = nv.slice(ls, nle).trim();
-  if (ch.fx[oldRaw] && oldRaw !== newRaw) { ch.fx[newRaw] = ch.fx[oldRaw]; delete ch.fx[oldRaw]; }
-  ta.value = nv; ch.text = nv; save(); ta.focus(); ta.setSelectionRange(s, e);
-  refresh(); renderChapList();
-};
+  applyTextChange(nv, s, e);
+}
 // ════════════ 快速寫入、搬移與刪除輔助 ════════════
-const undoStack = [];
-function pushUndo() {
-  const ch = curCh();
-  if (undoStack.length && undoStack[undoStack.length - 1].id === ch.id && undoStack[undoStack.length - 1].text === ch.text) return;
-  undoStack.push({ id: ch.id, text: ch.text });
-  if (undoStack.length > 30) undoStack.shift();
-  const ub = $('qUndo'); if (ub) ub.disabled = !undoStack.length;
-}
+// 用瀏覽器的「插入文字」來改，Ctrl＋Z 才能一路復原（直接改 value 會把復原紀錄清掉）
 function applyTextChange(newText, selStart, selEnd) {
-  const ch = curCh(), ta = $('text');
-  pushUndo();
-  ch.text = newText; ta.value = newText;
+  const ta = $('text'), v = ta.value, top = $('pad').scrollTop;
+  let a = 0, b = 0;
+  while (a < v.length && a < newText.length && v[a] === newText[a]) a++;
+  while (b < v.length - a && b < newText.length - a && v[v.length - 1 - b] === newText[newText.length - 1 - b]) b++;
+  if (v !== newText) {
+    quiet = true;
+    ta.focus({ preventScroll: true }); ta.setSelectionRange(a, v.length - b);
+    const mid = newText.slice(a, newText.length - b);
+    try { document.execCommand(mid ? 'insertText' : 'delete', false, mid); } catch (e) {}
+    if (ta.value !== newText) ta.value = newText;
+    quiet = false;
+  }
+  if (selStart != null) { ta.focus({ preventScroll: true }); ta.setSelectionRange(selStart, selEnd != null ? selEnd : selStart); }
+  curCh().text = newText; clearTimeout(refreshTimer);
   save(); renderChapList(); refresh();
-  if (selStart != null) { ta.focus(); ta.setSelectionRange(selStart, selEnd != null ? selEnd : selStart); }
+  $('pad').scrollTop = top; showCur();
 }
-function renderQuickBar() {
-  const bar = $('qbar'); if (!bar) return;
-  const ch = curCh();
-  let html = `<button type="button" data-q="scene" title="插入場景標記">＋場景</button>`
-    + `<button type="button" data-q="big" title="這一行切換【大場面】：整句撲滿畫面後震碎">＋大場面</button>`
-    + `<button type="button" data-q="vortex" title="這一行切換【漩渦】：同一句話不停被捲進中心（無盡的痛苦、無限的迴圈）">＋漩渦</button>`
-    + `<button type="button" data-q="em" title="把選取的字包成 ＊重點＊（Ctrl+B）">＊重點＊</button>`;
+function insertLine(tpl, curOffset, selLen) {   // 空行就直接用，不然插在這一行後面
+  const ta = $('text'), v = ta.value, a = ta.selectionStart;
+  const ls = v.lastIndexOf('\n', a - 1) + 1, le = v.indexOf('\n', a) < 0 ? v.length : v.indexOf('\n', a);
+  const empty = !v.slice(ls, le).trim(), at = empty ? ls : le, pos = at + (empty ? 0 : 1) + curOffset;
+  applyTextChange(v.slice(0, at) + (empty ? '' : '\n') + tpl + v.slice(le), pos, pos + (selLen || 0));
+}
+function toggleTag(act) {   // 這一行行首加上／拿掉【大場面】或【漩渦】
+  const ta = $('text'), v = ta.value, a = ta.selectionStart, b = ta.selectionEnd;
+  const tag = act === 'big' ? '【大場面】' : '【漩渦】', other = act === 'big' ? '【漩渦】' : '【大場面】';
+  const lineStart = v.lastIndexOf('\n', a - 1) + 1;
+  let at = lineStart; if (v.slice(at).startsWith(other)) at += other.length;
+  const has = v.slice(at).startsWith(tag), shift = has ? -tag.length : tag.length;
+  applyTextChange(has ? v.slice(0, at) + v.slice(at + tag.length) : v.slice(0, at) + tag + v.slice(at), Math.max(lineStart, a + shift), Math.max(lineStart, b + shift));
+}
+function maybeSlash(d) {   // 打「／」跳出選單；12/28、and/or、網址這類不跳
+  if (!d || !/[\/／]$/.test(d)) return;
+  const ta = $('text'), at = ta.selectionStart - 1;
+  if (!/[\/／]/.test(ta.value[at] || '') || /[A-Za-z0-9:\/／]/.test(ta.value[at - 1] || '')) return;
+  openInsert(at);
+}
+function openInsert(slashAt) {
+  clearTimeout(refreshTimer); refresh(); hideTip();
+  const ta = $('text'), k = curK, p = paras[k], slash = slashAt != null;
+  const items = [[null, '寫進內文'], ['i:scene', '場景', { sub: '換背景' }], ['i:big', '大場面', { sub: '整句撲滿畫面再震碎' }], ['i:vortex', '漩渦', { sub: '句子被捲進中心' }]];
   if (ui.mode === 'novel') {
-    const names = [...new Set([...paras.filter(x => x.type === 'say').map(x => x.who), ...Object.keys(data.chars || {})])].slice(0, 6);
-    html += `<button type="button" class="qwho" data-q="say" title="插入空白角色對話">＋對話</button>`;
-    for (const n of names) html += `<button type="button" class="qwho" data-qwho="${esc(n)}" title="插入「${esc(n)}」的台詞">${esc(n)}：「」</button>`;
+    items.push([null, '角色說話']);
+    const names = [...new Set([...paras.filter(x => x.type === 'say').map(x => x.who), ...Object.keys(data.chars || {})])];
+    names.forEach(n => items.push(['w:' + n, n, { sub: '插入台詞' }]));
+    items.push(['i:say', '新角色', { sub: '插入台詞' }]);
   }
-  html += `<span class="qsp"></span><button type="button" class="qundo" id="qUndo" ${undoStack.length ? '' : 'disabled'} title="復原上一次快速編刪">↶ 復原</button>`;
-  bar.innerHTML = html;
+  if (p && p.type !== 'scene') fxOptions(k).forEach(o => items.push(o[0] === null ? [null, `加到第 ${k + 1} 段・${o[1]}`] : o));
+  const dropSlash = () => { if (slash) { const v = ta.value; applyTextChange(v.slice(0, slashAt) + v.slice(slashAt + 1), slashAt); } };
+  showPop({ getBoundingClientRect: () => caretRect(slash ? slashAt : ta.selectionStart) }, items, pick => {
+    dropSlash();
+    if (pick === 'i:scene') insertLine('【場景：】', 4);
+    else if (pick === 'i:big') toggleTag('big');
+    else if (pick === 'i:vortex') toggleTag('vortex');
+    else if (pick === 'i:say') insertLine('角色：「」', 0, 2);
+    else if (pick.startsWith('w:')) insertLine(pick.slice(2) + '：「」', pick.length);
+    else { addFx(k, pick); ta.focus({ preventScroll: true }); }
+  }, q => {   // 按 Esc：回去繼續打字，剛才打的搜尋字也留著
+    ta.focus({ preventScroll: true });
+    if (slash && q) { const v = ta.value; applyTextChange(v.slice(0, slashAt + 1) + q + v.slice(slashAt + 1), slashAt + 1 + q.length); }
+  });
 }
-$('qbar').onclick = e => {
-  const ub = e.target.closest('#qUndo');
-  if (ub) {
-    const last = undoStack.pop(); if (!last) return;
-    const target = list().find(x => x.id === last.id) || curCh();
-    ui.cur[ui.mode] = target.id; target.text = last.text;
-    $('text').value = target.text; save(); renderChapList(); refresh(); return;
-  }
-  const ta = $('text'), v = ta.value, a = ta.selectionStart ?? v.length, b = ta.selectionEnd ?? v.length;
-  const q = e.target.closest('[data-q]'), whoBtn = e.target.closest('[data-qwho]');
-  const insertLine = (tpl, curOffset) => {
-    const needNL = a > 0 && v[a - 1] !== '\n' ? '\n' : '';
-    const afterNL = b < v.length && v[b] !== '\n' ? '\n' : '';
-    const next = v.slice(0, a) + needNL + tpl + afterNL + v.slice(b);
-    const pos = a + needNL.length + curOffset;
-    applyTextChange(next, pos, pos);
-  };
-  if (whoBtn) { const n = whoBtn.dataset.qwho; insertLine(`${n}：「」`, n.length + 2); return; }
-  if (!q) return;
-  const act = q.dataset.q;
-  if (act === 'scene') insertLine('【場景：】', 4);
-  else if (act === 'say') insertLine('角色：「」', 0), ta.setSelectionRange(ta.selectionStart, ta.selectionStart + 2);
-  else if (act === 'em') $('btnEm').click();
-  else if (act === 'big' || act === 'vortex') {   // 這一行行首加上／拿掉【大場面】或【漩渦】
-    const tag = act === 'big' ? '【大場面】' : '【漩渦】', other = act === 'big' ? '【漩渦】' : '【大場面】';
-    let lineStart = v.lastIndexOf('\n', Math.max(0, a - 1)) + 1;
-    let at = lineStart; if (v.slice(at).startsWith(other)) at += other.length;
-    const has = v.slice(at).startsWith(tag);
-    const next = has ? v.slice(0, at) + v.slice(at + tag.length) : v.slice(0, at) + tag + v.slice(at);
-    const shift = has ? -tag.length : tag.length;
-    applyTextChange(next, Math.max(lineStart, a + shift), Math.max(lineStart, b + shift));
-  }
+$('btnIns').onclick = () => openInsert();
+$('btnUndo').onclick = () => { quiet = true; $('text').focus({ preventScroll: true }); document.execCommand('undo'); quiet = false; clearTimeout(refreshTimer); refresh(); renderChapList(); showCur(); };
+// ── 選字後的小工具列 ──
+function showTip() {
+  const ta = $('text'), a = ta.selectionStart, b = ta.selectionEnd;
+  if (document.activeElement !== ta || a === b || ta.value.slice(a, b).includes('\n') || $('pop').classList.contains('on')) return hideTip();
+  const r = caretRect(a), t = $('selTip'); t.classList.add('on');
+  t.style.left = Math.max(6, Math.min(innerWidth - t.offsetWidth - 6, r.left)) + 'px'; t.style.top = Math.max(6, r.top - t.offsetHeight - 6) + 'px';
+}
+function hideTip() { $('selTip').classList.remove('on'); }
+$('selTip').addEventListener('pointerdown', e => e.preventDefault());   // 按工具列時，選取的字不可消失
+$('selTip').addEventListener('mousedown', e => e.preventDefault());
+$('selTip').onclick = e => {
+  const t = e.target.dataset.st; if (!t) return; hideTip();
+  if (t === 'em') markEm(); else if (t === 'fx') { const r = e.target.getBoundingClientRect(); clearTimeout(refreshTimer); refresh(); openPop({ getBoundingClientRect: () => caretRect($('text').selectionStart) }, curK); } else toggleTag(t);
 };
+$('text').addEventListener('blur', hideTip); $('pad').addEventListener('scroll', hideTip);
+// ── 文字與標籤對齊：用一份看不見、排版一樣的文字量每一行的高度 ──
+let lineBox = [];
+function layoutSheet() {
+  const ta = $('text'), m = $('mirror'); if (!ta.offsetWidth) return;
+  const L = ta.value.split('\n');
+  while (m.children.length > L.length) m.lastChild.remove();
+  while (m.children.length < L.length) m.appendChild(document.createElement('div'));
+  L.forEach((l, i) => { const d = m.children[i], t = l || '\u200b'; if (d.textContent !== t) d.textContent = t; });
+  ta.style.height = Math.max(m.offsetHeight, $('pad').clientHeight) + 'px';
+  lineBox = [...m.children].map(d => [d.offsetTop, d.offsetHeight]);
+  placeRows();
+}
+function placeRows() {
+  document.querySelectorAll('#paraList [data-line]').forEach(d => { const b = lineBox[+d.dataset.line]; if (b) d.style.top = b[0] + 'px'; });
+  const p = paras[curK], b = p && lineBox[p.line]; $('band').style.display = b ? '' : 'none';
+  if (b) { $('band').style.top = b[0] + 'px'; $('band').style.height = b[1] + 'px'; }
+}
+function caretRect(pos) {
+  const L = $('text').value.slice(0, pos).split('\n'), n = $('mirror').children[L.length - 1];
+  if (!n) return $('text').getBoundingClientRect();
+  const r = document.createRange(), c = Math.min(L[L.length - 1].length, n.firstChild.length); r.setStart(n.firstChild, c); r.setEnd(n.firstChild, c);
+  return r.getBoundingClientRect();
+}
+function showCur() {   // 目前段落不在畫面裡才捲過去
+  const p = paras[curK], b = p && lineBox[p.line], pad = $('pad'); if (!b) return;
+  if (b[0] < pad.scrollTop) pad.scrollTop = Math.max(0, b[0] - 40);
+  else if (b[0] + b[1] > pad.scrollTop + pad.clientHeight) pad.scrollTop = b[0] + b[1] - pad.clientHeight + 40;
+}
+function pickPara(k) {   // 點右邊標籤或行號：那一段變成目前段落（不搶走鍵盤）
+  if (k === curK || !paras[k]) return;
+  const off = $('text').value.split('\n').slice(0, paras[k].line + 1).join('\n').length;
+  $('text').setSelectionRange(off, off);
+  curK = k; markSel(); refreshPreview(); renderCur();
+}
+const sizeSheet = () => { document.documentElement.style.setProperty('--tabh', Math.ceil(document.querySelector('.tabs').getBoundingClientRect().height) + 'px'); renderRows(); layoutSheet(); };
+new ResizeObserver(sizeSheet).observe($('pad'));
+if (document.fonts && document.fonts.ready) document.fonts.ready.then(sizeSheet);
+$('btnHelp').onclick = () => { const on = $('helpBox').classList.toggle('on'); $('btnHelp').setAttribute('aria-expanded', on); };
+document.addEventListener('pointerdown', e => { if (!e.target.closest('.helpwrap')) { $('helpBox').classList.remove('on'); $('btnHelp').setAttribute('aria-expanded', false); } });
 $('text').addEventListener('keydown', e => {
-  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); $('btnEm').click(); }
+  if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 'b') { e.preventDefault(); markEm(); }
+  else if ((e.ctrlKey || e.metaKey) && e.key === 'Enter') { e.preventDefault(); openPlayer(true); }
   else if ((e.ctrlKey || e.metaKey) && e.key.toLowerCase() === 's') { e.preventDefault(); save(true); if (syncCfg.token) syncPush({ silent: false }); }
 });
 function movePara(k, dir) {
@@ -3210,38 +3383,48 @@ function movePara(k, dir) {
   const lines = $('text').value.split('\n');
   const la = paras[k].line, lb = paras[j].line;
   const tmp = lines[la]; lines[la] = lines[lb]; lines[lb] = tmp;
-  curK = j;
-  applyTextChange(lines.join('\n'));
+  const at = lines.slice(0, lb).join('\n').length + (lb ? 1 : 0);
+  applyTextChange(lines.join('\n'), at);
 }
 function deletePara(k) {
   const p = paras[k]; if (!p) return;
   const lines = $('text').value.split('\n');
   lines.splice(p.line, 1);
-  curK = Math.max(0, Math.min(k, paras.length - 2));
-  applyTextChange(lines.join('\n'));
+  const at = Math.min(lines.join('\n').length, lines.slice(0, p.line).join('\n').length + (p.line ? 1 : 0));
+  applyTextChange(lines.join('\n'), at);
 }
-function renderParas() {
-  renderQuickBar();
-  const ch = curCh(), box = $('paraList');
-  if (!paras.length) { box.innerHTML = '<div class="empty">上面打字後，這裡會列出每一段和它的音效。</div>'; return; }
-  const all = effAll(ch, paras);
-  box.innerHTML = paras.map((p, k) => `<div class="para ${p.type}${k === curK ? ' sel' : ''}" data-k="${k}"><div class="no">${k + 1}</div><div>
-    <div class="ptop"><div class="txt">${paraTxt(p)}</div><span class="pact"><button type="button" data-pmv="${k}" data-dir="-1" title="上移一段">↑</button><button type="button" data-pmv="${k}" data-dir="1" title="下移一段">↓</button><button type="button" class="pdel" data-pdel="${k}" title="刪除這一段（可按復原）">×</button></span></div>
-    <div class="fx">${all[k].map(f => chipHtml(f, p, k)).join('')}${p.type === 'scene' ? '' : `<span class="chip addfx" data-add="${k}">＋音效／物件</span>`}</div></div></div>`).join('');
+let rowFx = [];
+// 右側標籤要短：背景只寫地點和時間，衝擊字不重複寫觸發的字（完整內容在右欄）
+function shortLabel(f, p) {
+  const l = fxInfo(f, p).label;
+  if (f.kind === 'scene') return (f.sc.narrow ? '窄巷' : BN[f.sc.base]) + '・' + TN[f.sc.time];
+  if (f.kind === 'bed') return '場景音效';
+  if (f.kind === 'big') return '大場面';
+  if (f.kind === 'pace') return TONES[f.tone][0] + ' ×' + f.speed.toFixed(1);
+  return l.replace(/：「.*」$/, '').replace('＋物件：', '物件：').replace('背景音樂：', '♪ ');
 }
-function markSel() { document.querySelectorAll('#paraList .para').forEach(d => d.classList.toggle('sel', +d.dataset.k === curK)); }
+function renderParas() { rowFx = paras.length ? effAll(curCh(), paras) : []; renderRows(); layoutSheet(); }
+function renderRows() {
+  $('paraList').innerHTML = paras.map((p, k) => {
+    const on = k === curK, all = (rowFx[k] || []).filter(f => !(f.kind === 'pace' && f.auto) && (on || !f.off));   // 自動判斷的節奏不列，右欄看得到
+    const own = f => f.kind === 'big' || f.kind === 'vortex' ? 0 : f.auto ? 2 : 1;
+    all.sort((a, b) => own(a) - own(b));
+    const max = innerWidth <= 720 ? 1 : 2, show = on ? all : all.slice(0, max), rest = all.length - show.length;
+    const chips = show.map(f => { const full = fxInfo(f, p), s = shortLabel(f, p); return `<span class="chip ${full.cls}${f.auto ? ' auto' : ''}${f.off ? ' off' : ''}" data-k="${k}" data-key="${esc(f.key)}" title="${esc(full.label)}"><span class="lb">${esc(s)}</span><span class="x" title="${f.off ? '恢復' : '取消'}">${f.off ? '↺' : '×'}</span></span>`; }).join('');
+    return `<div class="ln${on ? ' on' : ''}" data-line="${p.line}" data-k="${k}"><span class="n">${k + 1}</span><button type="button" data-from="${k}" title="從這段播放" aria-label="從第 ${k + 1} 段播放">▶</button></div>`
+      + `<div class="gut${on ? ' on' : ''}${on && all.length > 1 ? ' many' : ''}" data-line="${p.line}" data-k="${k}">${chips}${rest > 0 ? `<span class="more" title="還有 ${rest} 個">+${rest}</span>` : ''}${p.type === 'scene' ? '' : `<span class="chip addfx" data-add="${k}" title="加效果或物件">＋${on && all.length > 1 ? '' : '效果'}</span>`}</div>`;
+  }).join('');
+}
+function markSel() { renderRows(); placeRows(); }
 $('paraList').onclick = e => {
-  const mv = e.target.closest('[data-pmv]'); if (mv) { e.stopPropagation(); movePara(+mv.dataset.pmv, +mv.dataset.dir); return; }
-  const dl = e.target.closest('[data-pdel]'); if (dl) { e.stopPropagation(); deletePara(+dl.dataset.pdel); return; }
-  const x = e.target.closest('.x'); if (x) { toggleFx(+x.dataset.k, x.dataset.key); return; }
-  const a = e.target.closest('[data-add]'); if (a) { openPop(a, +a.dataset.add); return; }
-  const c = e.target.closest('.chip[data-key]'); if (c) { openSwap(c, +c.dataset.k, c.dataset.key); return; }   // 點標籤＝選效果，不跳去改原文
-  const d = e.target.closest('.para'); if (!d) return;
-  const k = +d.dataset.k, p = paras[k], ta = $('text');
-  const off = ta.value.split('\n').slice(0, p.line).reduce((n, l) => n + l.length + 1, 0);
-  ta.focus(); ta.setSelectionRange(off, off);
-  const lh = parseFloat(getComputedStyle(ta).lineHeight) || 28; ta.scrollTop = Math.max(0, p.line * lh - ta.clientHeight / 3);
-  curK = k; markSel(); refreshPreview(); renderCur();
+  const row = e.target.closest('[data-k]'); if (!row) return;
+  const k = +row.dataset.k, from = e.target.closest('[data-from]'), x = e.target.closest('.x'), a = e.target.closest('[data-add]'), c = e.target.closest('.chip[data-key]');
+  const box = (a || c || row).getBoundingClientRect(), anchor = { getBoundingClientRect: () => box };   // 選段落會重畫標籤，先記位置
+  pickPara(k);
+  if (from) return openPlayer(true);
+  if (x) return toggleFx(k, c.dataset.key);
+  if (a) return openPop(anchor, k);
+  if (c) return openSwap(anchor, k, c.dataset.key);
 };
 function ovOf(p) { const ch = curCh(); return ch.fx[p.raw] || (ch.fx[p.raw] = { off: [], add: [] }); }
 function cleanOv(p) {
@@ -3264,14 +3447,43 @@ function addFx(k, key) {
 }
 function afterFxChange() { renderParas(); refreshPreview(); renderCur(); }
 // ── 點標籤：跳出「換成別的效果」選單 ──
-function showPop(anchor, items, onPick) {
-  const pop = $('pop');
-  pop.innerHTML = items.map(([key, label, cur]) => key === null ? `<div class="hd">${esc(label)}</div>` : `<div data-key="${esc(key)}"${cur ? ' class="cur"' : ''}>${esc(label)}</div>`).join('');
-  const r = anchor.getBoundingClientRect();
-  pop.style.left = Math.min(innerWidth - 220, r.left) + 'px'; pop.style.top = Math.min(innerHeight - 60, r.bottom + 4) + 'px';
-  pop.classList.add('on');
-  pop.onclick = e => { const d = e.target.closest('[data-key]'); if (d) { pop.classList.remove('on'); onPick(d.dataset.key); } };
-  setTimeout(() => document.addEventListener('click', function h(e) { if (!pop.contains(e.target)) { pop.classList.remove('on'); document.removeEventListener('click', h); } }), 0);
+// items：[key, 名稱, 是否目前選的 或 {sub: 說明}]，key 是 null＝小標題。可以打字搜尋，也可以用 ↑ ↓ Enter Esc
+let popClose = null;
+function showPop(anchor, items, onPick, onEsc) {
+  const pop = $('pop'), big = items.length > 9; let hot = 0, shown = [];
+  const words = it => { const l = libItem(String(it[0]).split(':')[0]); return (it[1] + ' ' + ((it[2] && it[2].sub) || '') + ' ' + (l ? (l.kw || []).join(' ') : '')).toLowerCase(); };
+  pop.innerHTML = `<input type="text" placeholder="搜尋：爆炸、雨、心跳……" aria-label="搜尋選單"${big ? '' : ' style="position:absolute;opacity:0;pointer-events:none;height:0;padding:0;border:0"'}><div class="plist"></div>`;
+  const inp = pop.firstChild, box = pop.lastChild;
+  const draw = () => {
+    const q = inp.value.trim().toLowerCase(), seen = new Set(); shown = []; let html = '', head = null;
+    for (const it of items) {
+      if (it[0] === null) { head = it[1]; continue; }
+      if (q && (!words(it).includes(q) || seen.has(it[0]))) continue; seen.add(it[0]);
+      if (head) { html += `<div class="hd">${esc(head)}</div>`; head = null; }
+      const lib = libItem(String(it[0]).split(':')[0]), i = shown.push(it) - 1;
+      html += `<div class="it${it[2] === true ? ' cur' : ''}" data-i="${i}"><span>${esc(it[1])}</span>${it[2] && it[2].sub ? `<small>${esc(it[2].sub)}</small>` : ''}${lib && !String(it[0]).endsWith(':off') ? `<button type="button" data-try="${esc(lib.id)}">試聽</button>` : ''}</div>`;
+    }
+    box.innerHTML = html || '<div class="hd">找不到，換個字試試</div>'; setHot(0);
+  };
+  const setHot = n => { hot = Math.max(0, Math.min(shown.length - 1, n)); box.querySelectorAll('.it').forEach((d, i) => d.classList.toggle('hot', i === hot)); const h = box.querySelector('.hot'); if (h) { if (hot === 0) box.scrollTop = 0; else h.scrollIntoView({ block: 'nearest' }); } };
+  const close = () => { pop.classList.remove('on'); document.removeEventListener('pointerdown', out, true); popClose = null; };
+  const out = e => { if (!pop.contains(e.target)) close(); };
+  const go = i => { const it = shown[i]; if (!it) return; close(); onPick(it[0]); };
+  if (popClose) popClose(); popClose = close; hideTip();
+  const r = anchor.getBoundingClientRect(); pop.classList.add('on'); draw();
+  const h = pop.offsetHeight, below = r.bottom + 4 + h <= innerHeight - 6;
+  pop.style.left = Math.max(8, Math.min(innerWidth - pop.offsetWidth - 8, r.left)) + 'px';
+  pop.style.top = (below ? r.bottom + 4 : Math.max(8, Math.min(innerHeight - h - 8, r.top - h - 4))) + 'px';
+  inp.oninput = draw;
+  inp.onkeydown = e => {
+    if (e.isComposing || e.keyCode === 229) return;   // 注音選字中的 Enter 不算
+    if (e.key === 'ArrowDown') { e.preventDefault(); setHot(hot + 1); } else if (e.key === 'ArrowUp') { e.preventDefault(); setHot(hot - 1); }
+    else if (e.key === 'Enter') { e.preventDefault(); go(hot); }
+    else if (e.key === 'Escape') { e.preventDefault(); e.stopPropagation(); const q = inp.value; close(); if (onEsc) onEsc(q); }
+  };
+  pop.onclick = e => { const t = e.target.closest('[data-try]'); if (t) return tryFx(t.dataset.try); const d = e.target.closest('.it'); if (d) go(+d.dataset.i); };
+  document.addEventListener('pointerdown', out, true);
+  inp.focus({ preventScroll: true });
 }
 function openSwap(anchor, k, key) {
   const p = paras[k]; if (!p) return; const f = fxAt(k).find(f => f.key === key); if (!f) return;
@@ -3301,10 +3513,9 @@ function openSwap(anchor, k, key) {
     if (pk === 'bgm' || fk === 'bgm') return pk === fk;           // 背景音樂只跟背景音樂互換
     return true;
   });
-  const items = [[null, '換成別的效果（觸發的字不變，原文不會改）']];
+  const items = [[null, '目前的效果：' + fxInfo(f, p).label], ['__try', '▶ 試聽目前的效果'], ['__off', f.off ? '↺ 恢復這個效果' : '× 這一段不要這個效果']];
   if (orig) items.push(['__orig', '↺ 還原成原本的效果']);
   opts.forEach(([kk, l]) => items.push([kk, l]));
-  items.push([null, '其他'], ['__try', '▶ 試聽目前的效果'], ['__off', f.off ? '↺ 恢復這個效果' : '× 這一段不要這個效果']);
   showPop(anchor, items, pick => {
     if (pick === '__try') { if (f.kind === 'obj') { curK = k; markSel(); renderCur(); return tryLine(k); } return tryFx(f.id); }
     if (pick === '__off') return toggleFx(k, key);
@@ -3328,13 +3539,6 @@ function paceWheel(e) {
   const f = fxAt(+c.dataset.k).find(f => f.key === 'pace');
   document.querySelectorAll(`.chip.pace[data-k="${c.dataset.k}"]`).forEach(n => { n.querySelector('.lb').textContent = fxInfo(f, p).label; n.classList.toggle('auto', f.auto); n.classList.remove('off'); });
 }
-$('paraList').addEventListener('wheel', paceWheel, { passive: false });
-$('curBox').addEventListener('toggle', e => {   // 記住打開的音效分類，換段落時不用再點一次
-  const d = e.target; if (!d.classList || !d.classList.contains('cat')) return;
-  if (d.open) { ui.openCat = d.dataset.cat; document.querySelectorAll('#curBox details.cat[open]').forEach(x => { if (x !== d) x.open = false; }); }
-  else if (ui.openCat === d.dataset.cat) ui.openCat = null;
-  save();
-}, true);
 $('curBox').addEventListener('wheel', paceWheel, { passive: false });
 // 在右欄小預覽試播一行（不出聲，只看節奏）
 function tryLine(k) {
@@ -3351,25 +3555,21 @@ function fxOptions(k, keep) {
   group('物件（目前底圖：' + BN[fx.base] + '）', OBJS.filter(o => o.base === fx.base).map(o => ['obj:' + o.id, o.name + (objSound(o.id, 'day') ? '（含聲音）' : '')]));
   return out;
 }
-function openPop(anchor, k) {
-  const pop = $('pop'); pop.innerHTML = fxOptions(k).map(([key, label]) => key === null ? `<div class="hd">${esc(label)}</div>` : `<div data-key="${esc(key)}">${esc(label)}</div>`).join('');
-  const r = anchor.getBoundingClientRect();
-  pop.style.left = Math.min(innerWidth - 200, r.left) + 'px'; pop.style.top = Math.min(innerHeight - 40, r.bottom + 4) + 'px';
-  pop.classList.add('on');
-  pop.onclick = e => { const d = e.target.closest('[data-key]'); if (d) { addFx(k, d.dataset.key); pop.classList.remove('on'); } };
-  setTimeout(() => document.addEventListener('click', function h(e) { if (!pop.contains(e.target)) { pop.classList.remove('on'); document.removeEventListener('click', h); } }), 0);
-}
+function openPop(anchor, k) { if (paras[k] && paras[k].type !== 'scene') showPop(anchor, fxOptions(k), key => addFx(k, key)); }
 function refreshPreview() {
   const ch = curCh();
   mini.renderUpTo(paras, ch, ui.mode, curK);
-  $('pvLbl').textContent = curK >= 0 ? `第 ${curK + 1} 段打完時的畫面（點段落或移動游標就會更新）` : '開頭（還沒有段落）';
+  $('pvLbl').textContent = curK >= 0 ? `第 ${curK + 1} 段打完時的畫面` : '開頭（還沒有段落）';
 }
 function renderCur() {
   const box = $('curBox'), p = paras[curK];
   $('curHead').textContent = p ? `即時預覽 · 第 ${curK + 1} 段` : '即時預覽';
   if (!p) { box.innerHTML = '<div class="lbl">把游標放到某一段，就能在這裡調整那一段的音效。</div>'; return; }
   const fx = fxAt(curK), ov = curCh().fx[p.raw] || {};
-  let html = `<div class="lbl">這一段的效果（點標籤可換成別的效果；節奏標籤上用滾輪調快慢）${p.type !== 'scene' ? ' <button class="small" id="tryLine">▶ 試播這一行</button>' : ''}</div><div class="fx" style="margin:0 0 12px">${fx.length ? fx.map(f => chipHtml(f, p, curK)).join('') : '<span style="color:var(--dim);font-size:12px">（沒有）</span>'}</div>`;
+  const canTry = f => { const it = f.id && libItem(f.swapTo || f.id); return it ? `<button class="small" data-try="${esc(it.id)}">試聽</button>` : ''; };
+  let html = `<div class="lbl">第 ${curK + 1} 段的效果${fx.some(f => f.kind !== 'scene' && f.kind !== 'bed') ? '（點標籤可以換）' : ''}</div>`
+    + (fx.length ? fx.map(f => `<div class="erow">${chipHtml(f, p, curK)}<span class="g"></span>${canTry(f)}</div>`).join('') : '<div class="lbl">（沒有）</div>')
+    + `<div class="eact">${p.type !== 'scene' ? `<button class="gold" data-addpop>＋ 加效果或物件</button><button class="small" id="tryLine">▶ 試播這一行</button>` : ''}</div>`;
   if (p.type === 'scene') {
     const bf = fx.find(f => f.kind === 'bed');
     html += `<div class="lbl">背景（程式依場景文字自動判斷，判斷錯可以改）</div>
@@ -3377,28 +3577,17 @@ function renderCur() {
       <select id="baseSel" style="flex:1"><option value="">底圖：自動</option>${Object.keys(BN).map(b => `<option value="${b}"${ov.base === b ? ' selected' : ''}>${BN[b]}</option>`).join('')}</select>
       <select id="timeSel" style="flex:1"><option value="">時間：自動</option>${['day', 'dusk', 'night'].map(t => `<option value="${t}"${ov.time === t ? ' selected' : ''}>${TN[t]}</option>`).join('')}</select></div>
       ${bf ? `<div style="margin-bottom:12px"><button class="small" id="tryBeds">試聽場景音效</button> <span style="color:var(--dim);font-size:12px">開頭正常音量，第一段播完轉成背景</span></div>` : ''}
-      <div class="lbl" style="color:var(--dim)">場景裡要多放東西：在後面的句子提到它（例如「電腦」「床」「樹」），或在那一段按「＋音效／物件」。</div>`;
+      <div class="lbl" style="color:var(--dim)">場景裡要多放東西：在後面的句子提到它（例如「電腦」「床」「樹」），或在那一段按「＋效果」。</div>`;
   } else {
     const base = fx.base;
     const bigF = fx.find(f => f.kind === 'big' && !f.off), vtxF = fx.find(f => f.kind === 'vortex' && !f.off);
     const sl = (grp, key, label, min, max, step, val, unit) => `<label><span>${label}</span><input type="range" data-grp="${grp}" data-key="${key}" min="${min}" max="${max}" step="${step}" value="${val}"><b>${val}${unit || ''}</b></label>`;
     if (bigF) html += `<div class="fxset"><div class="lbl">大場面微調</div>${sl('bigo', 'shatter', '破碎度', 1, 5, 1, bigF.opt.shatter)}${ui.mode === 'novel' ? sl('bigo', 'hole', '空洞大小', 1, 5, 1, bigF.opt.hole) : ''}</div>`;
     if (vtxF) html += `<div class="fxset"><div class="lbl">漩渦微調（播放時點一下＝下一句，漩渦結束）</div>${sl('vortex', 'speed', '旋轉速度', .3, 2.5, .1, vtxF.opt.speed, ' 倍')}${sl('vortex', 'arms', '旋臂數量', 2, 9, 1, vtxF.opt.arms)}${sl('vortex', 'dens', '字的密度', 1, 5, 1, vtxF.opt.dens)}</div>`;
-    html += `<div class="lbl">加入物件（目前底圖：${BN[base]}）</div><div class="fx" style="margin:0 0 12px">` +
-      OBJS.filter(o => o.base === base).map(o => `<span class="chip addfx" data-addk="obj:${o.id}">＋${o.name}</span>`).join('') + '</div>';
+    const rel = rankSfx(p, fx.sc).filter(it => !fx.some(f => f.id === it.id)).slice(0, 5);   // 只推薦幾個最相關的，其他按「＋加效果」搜尋
+    if (rel.length) html += `<div class="lbl">推薦</div><div class="fx" style="margin:0 0 12px">${rel.map(it => `<span class="chip addfx" data-addk="${esc(it.id)}${it.kind === 'ambient' || it.kind === 'bgm' ? ':on' : ''}">＋${esc(it.name)}</span>`).join('')}</div>`;
   }
-  if (p.type !== 'scene') {   // 從音效庫加入：相關的放最前面，其他依分類收起來（點分類才展開）
-    const row = it => {
-      const btns = it.kind === 'ambient' || it.kind === 'bgm'
-        ? `<button class="small" data-addk="${esc(it.id)}:on">加入開始</button><button class="small" data-addk="${esc(it.id)}:off">加入停止</button>`
-        : `<button class="small" data-addk="${esc(it.id)}">加入</button>`;
-      return `<div class="row"><span>${esc(it.name)}</span><button class="small" data-try="${esc(it.id)}">試聽</button>${btns}</div>`;
-    };
-    const rel = rankSfx(p, fx.sc).slice(0, 8);
-    html += `<div class="lbl">從音效庫加入</div><div class="liblist">` +
-      `<div class="relhd">跟這一段有關（越前面越相關）</div>` + (rel.length ? rel.map(row).join('') : '<div class="empty" style="padding:8px 0">這一段沒有特別相關的音效，請從下面的分類挑。</div>') +
-      [...sfxByCat()].map(([c, list]) => `<details class="cat"${ui.openCat === c ? ' open' : ''} data-cat="${esc(c)}"><summary>${esc(c)}<small>${list.length}</small></summary>${list.map(row).join('')}</details>`).join('') + '</div>';
-  }
+  html += `<div class="eact" style="margin-bottom:0"><button class="small" data-mv="-1"${curK ? '' : ' disabled'}>↑ 上移</button><button class="small" data-mv="1"${curK < paras.length - 1 ? '' : ' disabled'}>↓ 下移</button><button class="small danger" data-delp>刪除這一段</button></div>`;
   box.innerHTML = html;
   const setOv = (k, v) => { const o = ovOf(p); if (v) o[k] = v; else delete o[k]; o.off = (o.off || []).filter(x => x !== 'scene'); cleanOv(p); save(); afterFxChange(); };
   if ($('baseSel')) $('baseSel').onchange = e => setOv('base', e.target.value);
@@ -3420,6 +3609,9 @@ $('curBox').onclick = e => {
   const x = e.target.closest('.x'); if (x) return toggleFx(+x.dataset.k, x.dataset.key);
   const c = e.target.closest('.chip[data-key]'); if (c) return openSwap(c, +c.dataset.k, c.dataset.key);
   if (e.target.closest('#tryLine')) return tryLine(curK);
+  const ap = e.target.closest('[data-addpop]'); if (ap) return openPop(ap, curK);
+  const mv = e.target.closest('[data-mv]'); if (mv) return movePara(curK, +mv.dataset.mv);
+  if (e.target.closest('[data-delp]')) return deletePara(curK);
   const a = e.target.closest('[data-addk]'); if (a) return addFx(curK, a.dataset.addk);
   const t = e.target.closest('[data-try]'); if (t) return tryFx(t.dataset.try);
 };
@@ -3450,7 +3642,10 @@ function tryBeds(types, ms) {
 let playerOpen = false;
 function openPlayer(fromCur) {
   if (!player) player = new Stage($('playHost'), true);
-  playerOpen = true; sfxOn = false; ttsOn = false; readOn = false; syncPBtns();
+  clearTimeout(refreshTimer); refresh();   // 剛打的字馬上按播放，也要算進去
+  if (popClose) popClose(); hideTip(); $('text').blur();
+  playerOpen = true; sfxOn = !!ui.sfx; ttsOn = false; readOn = false; syncPBtns();   // 聲音預設關，使用者開過就記住
+  if (sfxOn) { clearTimeout(tryTimer); AU.start(); }
   $('player').classList.add('on');
   startPlay(fromCur ? Math.max(0, curK) : 0);
 }
@@ -3469,6 +3664,10 @@ function syncPBtns() {
 }
 $('pRead').onclick = () => { readOn = !readOn; syncPBtns(); };
 $('btnPlay').onclick = () => openPlayer(false);
+$('btnPlayHere').onclick = () => openPlayer(true);
+const syncSnd = () => { $('btnSnd').textContent = '聲音：' + (ui.sfx ? '開' : '關'); $('btnSnd').setAttribute('aria-pressed', !!ui.sfx); };
+$('btnSnd').onclick = () => { ui.sfx = !ui.sfx; save(); syncSnd(); };
+syncSnd();
 $('pFromStart').onclick = () => startPlay(0);
 $('pFromCur').onclick = () => startPlay(Math.max(0, curK));
 $('pStop').onclick = () => { player.stopPlayback(); player.setRain(0); AU.stopLoops(); AU.setBeds([]); AU.setBgm(null, null, 0.4); };   // 停止：背景音樂快速淡出（不硬切）
@@ -3477,7 +3676,7 @@ $('pClose').onclick = closePlayer;
 playRate = [0.5, 0.75, 1, 1.25, 1.5, 2].includes(+ui.rate) ? +ui.rate : 1; $('pRate').value = String(playRate);
 $('pRate').onchange = e => { playRate = +e.target.value; ui.rate = playRate; save(); if (player) player.fast(); e.target.blur(); };
 $('pSfx').onclick = () => {
-  sfxOn = !sfxOn;
+  sfxOn = !sfxOn; ui.sfx = sfxOn; save(); syncSnd();
   if (sfxOn) { clearTimeout(tryTimer); AU.start(); player.syncSound(); } else { AU.stopLoops(); AU.stop(); }
   syncPBtns();
 };
